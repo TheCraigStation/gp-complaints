@@ -69,12 +69,14 @@ svg{flex:none}
 h1{font-family:var(--brand);font-weight:700;font-size:clamp(32px,5.4vw,44px);line-height:1.1;letter-spacing:-.015em;color:var(--q);margin:0;text-wrap:balance}
 .lead{font-size:clamp(19px,2.3vw,22px);line-height:1.5;color:var(--ink2);margin:0;max-width:30em;text-wrap:pretty}
 .head{display:grid;gap:14px;position:relative;padding-right:108px;justify-items:start}
-.ill{position:absolute;right:0;top:-4px;width:100px;height:75px;stroke:var(--accent);fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.ill{position:absolute;right:0;top:-4px;width:112px;height:84px;stroke:var(--accent);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
+.ill path,.art path,.art2 path{vector-effect:non-scaling-stroke}
+@media (min-width:900px){.ill{stroke-width:2}}
 .ill .blob{fill:var(--sel);stroke:none}
 :root[data-theme="dark"] .ill .blob{fill:var(--quiet)}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .ill .blob{fill:var(--quiet)}}
 .sendwrap .hic.big{width:140px;height:140px;border-radius:40px}
-.sendwrap .hic.big .ill{position:static;width:110px;height:82px;stroke:var(--forest)}
+.sendwrap .hic.big .ill{position:static;width:116px;height:87px;stroke:var(--forest)}
 .sendwrap .hic.big .ill .blob{fill:none}
 
 /* Answers */
@@ -216,7 +218,7 @@ textarea:focus,.field:focus{outline:none;border-color:var(--blue);box-shadow:0 0
 .hero .ref{margin-top:8px}
 .hero .ref small{color:rgba(255,255,255,.7)}
 .hero .ref b{color:#fff}
-.art{width:112px;height:94px;stroke:#fff;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;margin-bottom:4px}
+.art{width:150px;height:112px;stroke:#fff;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;margin-bottom:4px}
 /* Landing hero: headline, lead and Start together, illustration top right */
 .hero.land{padding:30px 20px 74px;gap:16px}
 @media (min-width:720px){.hero.land{padding:52px 40px 84px}}
@@ -224,8 +226,8 @@ textarea:focus,.field:focus{outline:none;border-color:var(--blue);box-shadow:0 0
 @media (min-width:720px){.hero.land h1{max-width:9.5em;margin-top:20px}}
 .hero.land .lead{max-width:26em}
 @media (min-width:720px){.hero.land .lead{max-width:24em;padding-right:200px}}
-.art2{position:absolute;right:10px;top:18px;width:132px;height:99px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-@media (min-width:720px){.art2{right:28px;top:40px;width:220px;height:165px;stroke-width:1.6}}
+.art2{position:absolute;right:10px;top:18px;width:140px;height:105px;stroke:#fff;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+@media (min-width:720px){.art2{right:28px;top:40px;width:220px;height:165px;stroke-width:1.8}}
 .hero .cta{width:100%;margin-top:8px}
 @media (min-width:720px){.hero .cta{width:auto;min-width:220px}}
 .skip.light{color:#fff;justify-self:center;width:100%;justify-content:center}
@@ -279,6 +281,8 @@ textarea:focus,.field:focus{outline:none;border-color:var(--blue);box-shadow:0 0
 .btn:hover{transform:translateY(-1px)}
 .btn:active{transform:none}
 .btn.go{background:var(--green);color:var(--navy)}
+.btn.wait{opacity:.45;box-shadow:none}
+.btn.wait:hover{transform:none}
 .btn svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 .btn2{height:54px;padding:0 20px;border-radius:12px;border:2px solid var(--line);background:var(--row);color:var(--ink);font-family:var(--brand);font-weight:700;font-size:18px;display:inline-flex;align-items:center;justify-content:center;gap:10px;text-decoration:none;transition:border-color .15s,background .15s}
 .btn2:hover{border-color:var(--soft);background:var(--row-hover)}
@@ -317,7 +321,7 @@ textarea:focus,.field:focus{outline:none;border-color:var(--blue);box-shadow:0 0
  .col{flex:0 0 auto;max-width:1120px;display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:18px 64px;align-content:center;padding-block:40px 8px}
  .col>*{grid-column:2}
  .col>.head{grid-column:1;grid-row:1/span 8;align-self:start;position:sticky;top:92px;padding-right:0}
- .col>.head .ill{position:static;width:min(100%,260px);height:auto;aspect-ratio:120/90;margin-top:18px;order:9}
+ .col>.head .ill{position:static;width:min(100%,300px);height:auto;aspect-ratio:4/3;margin-top:18px;order:9}
  .col.sending{display:flex;align-items:center;justify-content:center}
  .act{margin-top:0}
  .app .act .in{max-width:1120px;padding-top:14px}
@@ -337,7 +341,7 @@ textarea:focus,.field:focus{outline:none;border-color:var(--blue);box-shadow:0 0
  .col.welcome>.hero.land>.wave{grid-column:auto;grid-row:auto}
  .col.welcome .hero.land h1{margin-top:0;max-width:none;font-size:clamp(44px,4.4vw,60px)}
  .col.welcome .hero.land .lead{padding-right:0;max-width:24em;font-size:22px}
- .col.welcome .art2{grid-column:2;grid-row:1/span 5;position:static;width:320px;height:240px;justify-self:end;align-self:center;stroke-width:1.5}
+ .col.welcome .art2{grid-column:2;grid-row:1/span 5;position:static;width:340px;height:255px;justify-self:end;align-self:center;stroke-width:2}
  .col.welcome .hero .cta{width:auto;min-width:240px;margin-top:10px}
  .col.welcome .skip.light{width:auto;justify-self:start}
  .col.welcome .steps{grid-column:2/4;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;margin-top:8px}
@@ -470,22 +474,10 @@ const NUDGE={cat:()=>S.cat==='other'?'Tell us what it’s about in a few words':
 
 /* Brand: one continuous white line (house with the loop-and-tail), and the wave divider with its green line */
 /* One line illustration per question, same continuous-line family as the hero */
-const ILL={
- story:'M24 16h60c8 0 12 4 12 12v22c0 8-4 12-12 12H56l-14 12V62H24c-8 0-12-4-12-12V28c0-8 4-12 12-12z M34 32h40 M34 44h26',
- cat:'M12 78h16V44l30-26 30 26v34H70V58H54v20h50 M86 22c0-6 5-10 11-10s10 4 10 10c0 7-10 8-10 16 M97 46v2',
- told:'M58 16a30 30 0 1 1-.1 0 M58 30v18l12 8 M98 70c6 0 10-4 8-8s-8 0-6 4 8 2 12 0',
- link:'M38 18H30a6 6 0 0 0-6 6v48a6 6 0 0 0 6 6h60a6 6 0 0 0 6-6V24a6 6 0 0 0-6-6h-8 M44 12h32v12H44z M44 50l10 10 22-22',
- where:'M8 78h18V46l28-24 28 24v32H68V60H52v18h32 M98 12a11 11 0 0 1 11 11c0 9-11 20-11 20S87 32 87 23a11 11 0 0 1 11-11z M98 22v2',
- when:'M16 22h88v56H16z M16 38h88 M34 12v18 M86 12v18 M30 52h12 M54 52h12 M78 52h12 M30 66h12 M54 66h12',
- impact:'M60 80S12 54 12 30a17 17 0 0 1 32-8l16 14 16-14a17 17 0 0 1 32 8c0 24-48 50-48 50z M28 48h16l6-10 8 20 8-14 4 4h20',
- house:'M36 30a9 9 0 1 0 .1 0 M62 20a11 11 0 1 0 .1 0 M88 30a9 9 0 1 0 .1 0 M14 80c0-18 10-26 22-26s22 8 22 26 M34 80c0-24 12-34 28-34s28 10 28 34 M66 80c0-18 10-26 22-26s22 8 22 26',
- want:'M34 42H14v36h20 M34 42l14-26c7 0 11 4 9 12l-4 14h28c6 0 9 5 7 10l-7 20c-1 3-4 4-8 4H34',
- photo:'M14 30h20l8-10h36l8 10h20v46H14z M60 40a14 14 0 1 0 .1 0 M88 38h8',
- letter:'M12 22h96v54H12z M12 22l48 34 48-34 M12 76l36-30 M108 76 72 46'
-};
-const ill=id=>ILL[id]?`<svg class="ill" viewBox="0 0 120 90" aria-hidden="true"><circle class="blob" cx="76" cy="44" r="36"/><path d="${ILL[id]}"/></svg>`:'';
-const ART2=`<svg class="art2" viewBox="0 0 200 150" aria-hidden="true"><path d="M6 132h22V78l34-32 34 32v54H74V106H54v26h58c10 0 12-10 6-14s-12 4-4 8 12-6 20-6"/><path d="M118 20c26-2 44 8 44 24 0 12-10 20-24 22l-12 12v-12c-14-2-22-10-22-20 0-12 6-22 14-26"/><path d="M130 44l8 8 16-16"/></svg>`;
-const ART=`<svg class="art" viewBox="0 0 120 100" aria-hidden="true"><path d="M4 90h16V52l30-28 30 28v38H66V70H52v20h36c10 0 12-10 6-14s-12 4-4 8 12-6 20-6"/></svg>`;
+const ILL={"home": "M8 150H232 M60 150V80 M164 150V80 M50 86L112.0 36.32L174 86 M56 88L112.0 44.32L168 88 M134.88 62v-16h12v26 M132.88 46h16 M138.88 38c-6-6 6-10 0-16 M101.6 150v-37.4a6 6 0 0 1 6-6h8.8a6 6 0 0 1 6 6v37.4 M116.39999999999999 128.3a1.5 1.5 0 1 0 .1 0 M105.6 115.6h12.8 M95.6 150h32.8 M72.48 99.6h22.88v21.0h-22.88z M83.92 99.6v21.0 M72.48 110.1h22.88 M69.48 120.6h28.88 M126.56 99.6h22.88v21.0h-22.88z M138.0 99.6v21.0 M126.56 110.1h22.88 M123.56 120.6h28.88 M179 150l2-12h10l2 12z M186 138v-10 M186 134c-8-2-10-8-8-12 M186 132c8-2 10-8 8-12 M186 128c-6-4-4-10-2-12 M28 150v-22.400000000000002 M28 127.6c-18-2-22-18-14-28c2-14 26-14 28 0c8 10 4 26-14 28z M28 127.6l-8-10 M28 119.19999999999999l8-8 M150 40a8.0 8.0 0 0 1 14.0 -8.0a10.0 10.0 0 0 1 18.0 -2.0a8.0 8.0 0 0 1 12.0 10.0z M206 32m-9 0a9 9 0 1 0 18 0a9 9 0 1 0 -18 0 M206.0 18.0l0.0 -5.0 M206.0 46.0l0.0 5.0 M192.0 32.0l-5.0 0.0 M220.0 32.0l5.0 0.0 M196.2 22.2l-3.5 -3.5 M215.8 22.2l3.5 -3.5 M196.2 41.8l-3.5 3.5 M215.8 41.8l3.5 3.5 M184 150v-22h30v22 M184 136h30 M190 128v22 M199 128v22 M208 128v22 M156 68h50a10 10 0 0 1 10 10v22a10 10 0 0 1 -10 10h-32l-12 12v-12a10 10 0 0 1 -10 -10v-22a10 10 0 0 1 10 -10z M166 84l10 10 18-18", "story": "M20 160H220 M60 120.9a12.649999999999999 12.649999999999999 0 1 0 .1 0 M34.7 160c0-14 10-20 22-20s22 6 22 20 M48.5 114.0c4-8 16-8 20 0 M55.4 125.5a1 1 0 1 0 .1 0 M64.6 125.5a1 1 0 1 0 .1 0 M55.4 131.25c2 3 6 3 8 0 M106 36h102a10 10 0 0 1 10 10v50a10 10 0 0 1 -10 10h-84l-12 12v-12a10 10 0 0 1 -10 -10v-50a10 10 0 0 1 10 -10z M112 59.1h90 M112 74.5h72 M112 89.9h60 M186 128l30-30 8 8-30 30-12 4z M212 102l8 8 M190 124l8 8", "cat": "M12 156H228 M40 156V92 M136 156V92 M30 98L88.0 51.68L146 98 M36 100L88.0 59.68L140 100 M109.12 74v-16h12v26 M107.12 58h16 M113.12 50c-6-6 6-10 0-16 M78.4 156v-33.68a6 6 0 0 1 6-6h7.200000000000003a6 6 0 0 1 6 6v33.68 M91.60000000000001 136.16a1.5 1.5 0 1 0 .1 0 M82.4 125.32h11.200000000000003 M72.4 156h31.200000000000003 M51.519999999999996 109.92h21.12v19.2h-21.12z M62.08 109.92v19.2 M51.519999999999996 119.52h21.12 M48.519999999999996 129.12h27.12 M101.44 109.92h21.12v19.2h-21.12z M112.0 109.92v19.2 M101.44 119.52h21.12 M98.44 129.12h27.12 M28 44a6.4 6.4 0 0 1 11.200000000000001 -6.4a8.0 8.0 0 0 1 14.4 -1.6a6.4 6.4 0 0 1 9.600000000000001 8.0z M164 92a36 36 0 1 0 .1 0 M164 92m-28 0a28 28 0 1 0 56 0a28 28 0 1 0-56 0 M190 118l26 26 M214 142l10 10a5 5 0 0 1-7 7l-10-10z M146 80c4-8 12-12 20-12 M150 84h28 M152 98h24 M164 78v-8", "told": "M26 40h120v110H26z M26 66h120 M50 30v18 M122 30v18 M40 86h14v12H40z M66 86h14v12H66z M92 86h14v12H92z M118 86h14v12h-14z M40 112h14v12H40z M66 112h14v12H66z M43 92l3 3 6-7 M69 92l3 3 6-7 M69 118l3 3 6-7 M194 96a30 30 0 1 0 .1 0 M194 96v-18 M194 96l12 8 M194 58v-6 M194 134v6 M156 96h-6 M232 96h6 M194 96a2 2 0 1 0 .1 0", "link": "M44 48a8 8 0 0 1 8-8h84a8 8 0 0 1 8 8v106a8 8 0 0 1-8 8h-84a8 8 0 0 1-8-8z M78.0 40v-6a6 6 0 0 1 6-6h20a6 6 0 0 1 6 6v6a4 4 0 0 1-4 4h-24a4 4 0 0 1-4-4z M58 70h12v12h-12z M61 76l3 3 6-7 M78 76h50 M58 92h12v12h-12z M61 98l3 3 6-7 M78 98h42 M58 114h12v12h-12z M78 120h34 M160 150l40-40 M196 114l10-10a16 16 0 0 1 10 22l-10-2-8 8 2 10a16 16 0 0 1-22-10z M164 154a6 6 0 1 0 .1 0", "where": "M30 40h150v110H30z M30 95h70 M100 40v55 M100 95v55 M140 95h40 M60 95a12 12 0 0 1 12 12 M100 120a12 12 0 0 1-12 12 M140 95a12 12 0 0 0-12-12 M44 54h20 M44 60h14 M112 54h22v16h-22z M46 118h24v18H46z M150 110h20v26h-20z M196 54a16 16 0 0 1 16 16c0 12-16 30-16 30s-16-18-16-30a16 16 0 0 1 16-16z M196 70a5 5 0 1 0 .1 0", "when": "M28 36h130v118H28z M28 62h130 M54 26v18 M132 26v18 M44 80h18 M72 80h18 M100 80h18 M128 80h18 M44 100h18 M72 100h18 M100 100h18 M128 100h18 M44 120h18 M72 120h18 M100 120h18 M44 140h18 M72 140h18 M109 100m-14 0a14 14 0 1 0 28 0a14 14 0 1 0-28 0 M196 128a28 28 0 1 0 .1 0 M196 128v-16 M196 128l10 6 M196 94v-4 M196 162v4 M162 128h-4 M230 128h4", "impact": "M120 160C62 122 36 94 36 64C36 42 52 28 72 28C92 28 108 40 120 56C132 40 148 28 168 28C188 28 204 42 204 64C204 94 178 122 120 160Z M54 96h30l10-18 14 38 12-26 8 12h30 M30 30l8 8 M210 30l-8 8 M120 14v10 M60 20l4 10 M180 20l-4 10", "house": "M20 160H220 M40 70L120 20l80 50 M48 66v94 M192 66v94 M110 40h20v14h-20z M120 40v14 M110 47h20 M76 126.0a11.0 11.0 0 1 0 .1 0 M54.0 160c0-14 10-20 22-20s22 6 22 20 M66.0 120.0c4-8 16-8 20 0 M72.0 130.0a1 1 0 1 0 .1 0 M80.0 130.0a1 1 0 1 0 .1 0 M72.0 135.0c2 3 6 3 8 0 M150 126.0a11.0 11.0 0 1 0 .1 0 M128.0 160c0-14 10-20 22-20s22 6 22 20 M138.0 122.0c0-12 24-12 24 0v10 M146.0 130.0a1 1 0 1 0 .1 0 M154.0 130.0a1 1 0 1 0 .1 0 M146.0 135.0c2 3 6 3 8 0 M113 160c0-10 6-14 12-14s12 4 12 14 M125 128a8 8 0 1 0 .1 0 M119 124c2-6 10-6 12 0 M122 132a1 1 0 1 0 .1 0 M128 132a1 1 0 1 0 .1 0 M122 136c2 2 4 2 6 0", "want": "M60 90H30v62h30 M60 90l24-44c12 0 18 8 14 20l-6 20h48c10 0 16 8 12 18l-12 36c-2 6-6 8-12 8H60 M60 152h30 M30 110h30 M30 132h30 M170 40l4 10 10 4-10 4-4 10-4-10-10-4 10-4z M200 76l2 6 6 2-6 2-2 6-2-6-6-2 6-2z M150 24l2 4 4 2-4 2-2 4-2-4-4-2 4-2z", "photo": "M30 60h30l10-14h50l10 14h40v90H30z M30 76h140 M100 110m-26 0a26 26 0 1 0 52 0a26 26 0 1 0-52 0 M100 110m-16 0a16 16 0 1 0 32 0a16 16 0 1 0-32 0 M148 88h14 M42 48h16v12H42z M186 86h40v56h-40z M190 90h32v36h-32z M190 120l10-10 8 8 6-6 8 8 M212 98a3 3 0 1 0 .1 0", "letter": "M36 70h168v86H36z M36 70l84 56 84-56 M36 156l62-46 M204 156l-62-46 M60 70V40h120v30 M80 52h80 M80 62h50 M168 118h24v22h-24z M172 122h16v14h-16z", "sending": "M36 70h168v86H36z M36 70l84 56 84-56 M36 156l62-46 M204 156l-62-46 M60 70V40h120v30 M80 52h80 M80 62h50 M168 118h24v22h-24z M172 122h16v14h-16z M8 100h16 M4 116h22 M10 132h14"};
+const ill=id=>ILL[id]?`<svg class="ill" viewBox="0 0 240 180" aria-hidden="true"><circle class="blob" cx="150" cy="90" r="72"/><path d="${ILL[id]}"/></svg>`:'';
+const ART2=`<svg class="art2" viewBox="0 0 240 180" aria-hidden="true"><path d="${ILL.home}"/></svg>`;
+const ART=`<svg class="art" viewBox="0 0 240 180" aria-hidden="true"><path d="${ILL.home}"/></svg>`;
 const WAVE=`<svg class="wave" viewBox="0 0 400 30" preserveAspectRatio="none" aria-hidden="true"><path class="wl" d="M0 14C80 30 140 -2 220 12S340 30 400 8"/><path class="wf" d="M0 18C80 34 140 2 220 16S340 34 400 12V30H0Z"/></svg>`;
 
 /* ---------- the letter, one sentence per answer ---------- */
@@ -629,7 +621,7 @@ const SC={
      <p class="sign">Jamie Taylor<br><span class="fine">Flat 4, 18 Mill Lane, Manchester M4 1AB</span></p>
    </div>
    <p class="fine">Your letter goes to ${WHO().first} in the ${TEAM[S.cat]||'customer resolution team'} exactly as it reads here. Nobody rewrites your words.</p>
-   </div>${act({two:true,pre:`<label class="agree"><input type="checkbox" id="ok" ${S.ok?'checked':''}><span>This is my complaint. I’m happy for Great Places to look into it and get in touch.</span></label>`,label:'Send it',cls:'go'})}`;
+   </div>${act({two:true,pre:`<label class="agree"><input type="checkbox" id="ok" ${S.ok?'checked':''}><span>This is my complaint. I’m happy for Great Places to look into it and get in touch.</span></label>`,label:'Send it',cls:S.ok?'go':'go wait'})}`;
    spoken.push('Yours sincerely, Jamie Taylor');LETTER=spoken.join('\n');return html},
 
  sending:()=>`<div class="col enter sending"><div class="sendwrap"><span class="hic big">${ill('letter')}</span><h1>Sending your letter…</h1><p class="lead">Straight to ${WHO().first} in the ${TEAM[S.cat]||'customer resolution team'}.</p></div></div>`,
@@ -699,7 +691,7 @@ function render(){
  $('#quit').setAttribute('aria-label',edge?'Back to MyPlace':'Save and finish later');
  const ta=$('#story'); if(ta){ta.addEventListener('input',e=>{S.story=e.target.value});if(!S.story)ta.focus({preventScroll:true})}
  const ot=$('#other'); if(ot){ot.addEventListener('input',e=>{S.other=e.target.value});if(!S.other)ot.focus({preventScroll:true})}
- const ok=$('#ok'); if(ok)ok.addEventListener('change',e=>{S.ok=e.target.checked;if(S.ok)$('#nudge').hidden=true});
+ const ok=$('#ok'); if(ok)ok.addEventListener('change',e=>{S.ok=e.target.checked;$('.act .btn').classList.toggle('wait',!S.ok);if(S.ok)$('#nudge').hidden=true});
  document.querySelectorAll('[data-file]').forEach(f=>f.addEventListener('change',e=>{[...e.target.files].forEach(file=>{if(!file.type.startsWith('image/')){S.photos.push({name:file.name.slice(0,16)});render();return}const rd=new FileReader();rd.onload=()=>{S.photos.push({name:file.name.slice(0,16),src:rd.result});render()};rd.readAsDataURL(file)})}));
  const rec=$('#rec'); if(rec)rec.addEventListener('click',()=>{if(S.voice)return;if(S.rec){S.rec=false;S.voice=42}else{S.rec=true}render()});
  const again=$('#again'); if(again)again.addEventListener('click',()=>{S.voice=0;S.rec=true;render()});
