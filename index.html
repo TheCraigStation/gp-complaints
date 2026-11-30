@@ -279,6 +279,50 @@ textarea:focus,.field:focus{outline:none;border-color:var(--blue);box-shadow:0 0
 .lnk svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .lnk.danger{color:var(--red);justify-self:center}
 
+/* App home cards */
+.welcome.app{gap:14px}
+.welcome.app .head{gap:6px;padding-right:0;margin-bottom:6px}
+.welcome.app h1{font-size:clamp(30px,5vw,38px)}
+.welcome.app .lead{font-size:18px}
+.card{background:var(--row);border:1.5px solid var(--line);border-radius:20px;padding:18px;display:grid;gap:12px;align-content:start;color:var(--ink);text-decoration:none;text-align:left}
+.card .ct{display:block;font-family:var(--brand);font-weight:700;font-size:20px;line-height:1.2;color:var(--ink)}
+.card.navy{background:var(--navy);border:0;color:#fff;padding:22px 20px 0;overflow:hidden}
+.card.navy .ct{color:var(--green);font-size:27px}
+.card.navy .ctext{display:grid;gap:12px;justify-items:start}
+.card.navy .ctext>span{color:rgba(255,255,255,.86);font-size:17px;line-height:1.45;max-width:24em}
+.card.navy .btn{margin-top:4px;width:100%}
+.who2{display:inline-flex!important;align-items:center;gap:8px;font-size:15px!important;color:rgba(255,255,255,.8)!important}
+.who2 svg{width:20px;height:20px;stroke:var(--green);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.cart{width:100%;max-width:460px;height:auto;aspect-ratio:16/9;stroke:#fff;fill:none;stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round;justify-self:center;margin-top:8px;opacity:.95}
+.clist{display:grid;gap:8px}
+.crow{display:flex;gap:14px;align-items:center;padding:12px 14px;border-radius:14px;background:var(--quiet);color:var(--ink);text-decoration:none;transition:background .15s}
+a.crow:hover{background:var(--row-hover)}
+.crow b{display:block;font-family:var(--brand);font-weight:700;font-size:17px;line-height:1.25}
+.crow>div>span{display:block;font-size:15px;color:var(--ink2);line-height:1.4;margin-top:2px}
+.crow .hic{width:42px;height:42px;border-radius:12px}
+.chev{margin-left:auto;width:22px;height:22px;flex:none;stroke:var(--soft);fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.status{display:inline-block;font-size:13px;font-weight:700;font-family:var(--brand);padding:1px 8px;border-radius:999px;background:#fff1d6;color:#7a4b00;vertical-align:1px}
+.status.done{background:var(--sel);color:var(--forest)}
+:root[data-theme="dark"] .status{background:#4a3a14;color:#fcab26}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .status{background:#4a3a14;color:#fcab26}}
+.card.rowcard{display:flex;gap:14px;align-items:center;padding:14px 16px;cursor:pointer;width:100%}
+.card.rowcard b{display:block;font-family:var(--brand);font-weight:700;font-size:17px;line-height:1.25}
+.card.rowcard>div>span{display:block;font-size:15px;color:var(--ink2);line-height:1.4;margin-top:2px}
+.card.rowcard:hover{border-color:var(--soft)}
+.hic.red{background:#fde9e7;color:var(--red)}
+:root[data-theme="dark"] .hic.red{background:#3a1c1e}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .hic.red{background:#3a1c1e}}
+.card.resume2{background:var(--sel);border-color:var(--sel-line)}
+.card.resume2 .crow{background:transparent;padding:0}
+.card.resume2 .hic{background:var(--green);color:var(--navy)}
+.cacts{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.card .steps{grid-template-columns:1fr;gap:12px}
+.card .steps::before{left:17px;right:auto;top:18px;bottom:18px;width:2px;height:auto}
+.card .steps li{grid-template-columns:36px minmax(0,1fr);column-gap:14px;align-items:center}
+.card .steps li b{grid-column:2}
+.card .steps li span:not(.n){grid-column:2;margin-top:-6px}
+.card .steps .n{grid-row:1/span 2}
+
 /* Buttons */
 .btn{height:60px;padding:0 30px;border-radius:14px;background:var(--cta);color:var(--cta-ink);font-family:var(--brand);font-weight:700;font-size:20px;display:inline-flex;align-items:center;justify-content:center;gap:10px;text-decoration:none;transition:transform .15s,opacity .15s,box-shadow .15s;box-shadow:0 6px 18px -8px rgba(8,45,64,.45)}
 .btn:hover{transform:translateY(-1px)}
@@ -336,26 +380,19 @@ textarea:focus,.field:focus{outline:none;border-color:var(--blue);box-shadow:0 0
  .col .nx{padding:12px 0}
  .col>.hero{grid-column:1;grid-row:1/span 8;margin:0;border-radius:26px;align-self:center}
 
- /* Homepage: navy band with the doodle ring, green band with Start, then the steps and reassurance across the width */
- .col.welcome{max-width:none;width:100%;grid-template-columns:minmax(40px,1fr) repeat(2,minmax(0,560px)) minmax(40px,1fr);gap:22px 24px;padding:0 0 28px;min-height:calc(100vh - 64px);align-content:center}
- .col.welcome>.hero.land{grid-column:1/-1;grid-row:auto;margin:0;border-radius:0;padding:40px 40px 72px;min-height:min(56vh,500px)}
- .col.welcome .hero.land .inner{max-width:24em;padding:16px}
- .col.welcome .hero.land h1{font-size:clamp(36px,3.6vw,48px)}
- .col.welcome .hero.land .lead{font-size:21px;max-width:26em}
- .col.welcome .ring{height:104%;width:auto;top:50%}
- .col.welcome>.band{grid-column:1/-1;margin:-22px 0 0;padding:14px max(40px,calc(50% - 572px)) 18px;grid-template-columns:1fr auto;align-items:center}
- .col.welcome>.band .meta{text-align:left;font-size:18px}
- .col.welcome>.band .cta{min-width:220px}
- .col.welcome>.band .bacts{grid-template-columns:auto auto;align-items:center;gap:16px}
- .col.welcome .steps{grid-column:2/4;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;margin-top:8px}
- .col.welcome .steps::before{left:18px;right:30%;top:18px;bottom:auto;height:2px;width:auto}
- .col.welcome .steps li{grid-template-columns:36px minmax(0,1fr);column-gap:14px;align-items:center}
- .col.welcome .steps li b{grid-column:2}
- .col.welcome .steps li span:not(.n){grid-column:2;margin-top:-6px}
- .col.welcome .steps .n{grid-row:1/span 2}
- .col.welcome .trust{grid-column:2}
- .col.welcome .urgent{grid-column:3}
- .col.welcome .lnk{grid-column:2/4;justify-self:start}
+ /* App home on desktop: heading across the top, main card left, the rest right */
+ .col.welcome.app{max-width:1120px;width:100%;grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);gap:14px 18px;padding-block:28px 32px;min-height:auto;align-content:start}
+ .col.welcome.app>.head{grid-column:1/-1;grid-row:auto;position:static;align-self:auto}
+ .col.welcome.app>.card.resume2{grid-column:1/-1}
+ .col.welcome.app>.card.main,.col.welcome.app>.card.how{grid-column:1}
+ .col.welcome.app>.card.list,.col.welcome.app>.card.rowcard{grid-column:2}
+ .col.welcome.app>.card{align-self:start}
+ .col.welcome.app>.card.main{padding:24px 28px;grid-template-columns:minmax(0,1fr) 250px;column-gap:24px;align-items:center}
+ .col.welcome.app .card.navy .ct{font-size:30px}
+ .col.welcome.app .card.navy .btn{width:auto;min-width:200px}
+ .col.welcome.app .cart{max-width:none;width:100%;margin:0}
+ .col.welcome.app .card.how .steps{gap:8px}
+ .col.welcome.app>.head{margin-bottom:0}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -527,27 +564,24 @@ const initials=n=>n.split(' ').map(x=>x[0]).join('');
 
 /* ---------- screens ---------- */
 const SC={
- welcome:()=>{const d=draft;return `<div class="col enter welcome">
-   <div class="hero land">
-     ${RING()}
-     <div class="inner">
-       <h1>Hi Jamie, let’s get this sorted.</h1>
-       <p class="lead">Tell us what’s gone wrong in your own words, and the right person will read it today.</p>
-     </div>
-     ${WAVE}
+ welcome:()=>{const d=draft;const saved=d?(new Date(d.at).toDateString()===today.toDateString()?'today':'on '+new Date(d.at).toLocaleDateString('en-GB',{day:'numeric',month:'long'})):'';return `<div class="col enter welcome app">
+   <div class="head"><h1>Complaints</h1><p class="lead">Hi Jamie. Tell us what’s gone wrong and we’ll sort it out with you.</p></div>
+   ${d?`<div class="card resume2"><div class="crow"><span class="hic">${I('player-play')}</span><div><b>Carry on where you left off</b><span>You’d got to question ${d.q} of ${d.n}. Saved ${saved}.</span></div></div><div class="cacts"><button type="button" class="btn go" data-resume>Carry on${tick}</button><button type="button" class="skip" data-restart>Start again</button></div></div>`:''}
+   <div class="card navy main">
+     <div class="ctext"><b class="ct">Make a new complaint</b><span>In your own words, typed or spoken. Takes about 5 minutes and saves as you go.</span><button type="button" class="btn go" data-go="story">Start${arrow}</button><span class="who2">${I('user-check')}Read by a named person in the right team, not a bot.</span></div>
+     ${ill('street','cart')}
    </div>
-   <div class="band">
-     <p class="meta">${d?`You’d got to question ${d.q} of ${d.n}`:'Takes about 5 minutes'} · Saves as you go</p>
-     ${d?`<div class="bacts"><button type="button" class="btn navy cta" data-resume>Carry on where you left off${tick}</button><button type="button" class="skip dark" data-restart>Start again instead</button></div>`:`<button type="button" class="btn navy cta" data-go="story">Start${arrow}</button>`}
-   </div>
-   <ol class="steps">
+   <div class="card list"><b class="ct">Your complaints</b><div class="clist">
+     <a class="crow" href="#c-04612"><span class="hic">${I('tool')}</span><div><b>Repair not finished</b><span>GP-2026-04612 · <span class="status">Waiting for our reply</span> by Tuesday 9 December</span></div><svg class="chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></a>
+     <a class="crow" href="#c-03988"><span class="hic">${I('coin-pound')}</span><div><b>Service charge query</b><span>GP-2026-03988 · <span class="status done">Resolved</span> 3 October</span></div><svg class="chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></a>
+   </div></div>
+   <div class="card how"><b class="ct">How it works</b><ol class="steps">
      <li><span class="n">1</span><b>Tell us what happened</b><span>Typed or spoken.</span></li>
      <li><span class="n">2</span><b>A few quick taps</b><span>Where, when, how it’s affecting you.</span></li>
      <li><span class="n">3</span><b>Check your letter</b><span>Change anything, then send.</span></li>
-   </ol>
-   <div class="trust"><span class="hic">${I('user-check')}</span><div><b>Read by a named person in the right team</b><span>Not a bot, not a call centre script. They’ll call you within five working days.</span></div></div>
-   <div class="urgent"><span class="hic">${I('phone-call')}</span><div><b>Is it urgent right now?</b><span>A serious leak, no heating or a safety risk: call <strong>0300 123 1966</strong>, any time of day or night.</span></div></div>
-   <button type="button" class="lnk" data-opts>${I('world',2)}Language, Easy Read and text size</button>
+   </ol></div>
+   <a class="card rowcard" href="tel:03001231966"><span class="hic red">${I('phone-call')}</span><div><b>Is it urgent right now?</b><span>A serious leak, no heating or a safety risk: call 0300 123 1966, any time.</span></div><svg class="chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></a>
+   <button type="button" class="card rowcard" data-opts><span class="hic">${I('world')}</span><div><b>Language, Easy Read and text size</b><span>Change how this looks and reads.</span></div><svg class="chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
    </div>`},
 
  story:()=>{const say=S.voice?`<div class="say"><button type="button" class="rec done" id="rec" aria-label="Recorded">${I('check',2.2)}</button><div><b>Voice note saved · 0:${String(S.voice).padStart(2,'0')}</b><span class="s">We’ll type it up word for word and it goes in your letter.</span></div><div class="sm"><button type="button" class="btn2" id="play">${I('player-play')}Play it back</button><button type="button" class="btn2" id="again">${I('refresh')}Record again</button></div></div>`
