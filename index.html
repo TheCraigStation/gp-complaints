@@ -137,6 +137,11 @@ h1{font-family:var(--brand);font-weight:700;font-size:clamp(32px,5.4vw,44px);lin
 :root[data-theme="dark"] .tile[aria-checked="true"] .ic{background:var(--green);color:var(--navy)}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .tile[aria-checked="true"] .ic{background:var(--green);color:var(--navy)}}
 
+.tiles.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.filetile{cursor:pointer;min-height:190px}
+.filetile input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.filetile small{display:block;font-family:var(--body);font-weight:400;font-size:16px;line-height:1.35;color:var(--ink2);margin-top:6px}
+.filetile:has(input:focus-visible){outline:3px solid var(--sky);outline-offset:3px}
 /* Type it / say it */
 .modes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .mode{display:flex;align-items:center;gap:12px;padding:14px 16px;min-height:66px;border:1px solid var(--line);box-shadow:var(--shadow);border-radius:14px;background:var(--row);font-family:var(--brand);font-weight:700;font-size:19px;color:var(--ink);text-align:left;transition:background .15s,border-color .15s}
@@ -808,9 +813,9 @@ const SC={
 
  photo:()=>`<div class="col enter">
    ${head('photo',S.cat==='rent'?'Got a letter or screenshot that shows it?':'Got a photo that shows it?',S.cat==='rent'?'A photo of a letter or a screenshot of your account is fine. You can skip this.':'A picture often says it better than words. You can skip this.')}
-   <div class="picks">
-     <label class="pick"><span class="hic">${I('camera')}</span><div><b>Take a photo now</b><span class="s">Opens your camera.</span></div><input type="file" accept="image/*" capture="environment" data-file></label>
-     <label class="pick"><span class="hic">${I('photo')}</span><div><b>Choose from your phone</b><span class="s">Photos, videos or screenshots you already have.</span></div><input type="file" accept="image/*,video/*,.pdf" multiple data-file></label>
+   <div class="tiles two">
+     <label class="tile filetile"><span class="ic">${I('camera')}</span><span>Take a photo now<small>Opens your camera</small></span><input type="file" accept="image/*" capture="environment" data-file aria-label="Take a photo now"></label>
+     <label class="tile filetile"><span class="ic">${I('photo')}</span><span>Choose from your phone<small>Photos, videos or screenshots</small></span><input type="file" accept="image/*,video/*,.pdf" multiple data-file aria-label="Choose from your phone"></label>
    </div>
    ${S.photos.length?`<div class="shots">${S.photos.map((p,i)=>`<div class="ph" style="background:${p.bg||'#2d3a44'}">${p.src?`<img src="${p.src}" alt="">`:''}<span>${esc(p.name)}</span><button type="button" class="x" data-rm="${i}" aria-label="Remove">×</button></div>`).join('')}</div>`:''}
    </div>${act({skip:S.photos.length?'':'Skip for now',label:'Check it over'})}`,
