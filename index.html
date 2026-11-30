@@ -296,6 +296,8 @@ textarea:focus,.field:focus{outline:none;border-color:var(--blue);box-shadow:0 0
 
 /* App home cards */
 .welcome.start{max-width:620px;gap:22px}
+.lhs,.rhs{display:grid;gap:22px}
+.lhs{justify-items:start}
 .illhome{width:210px;height:118px;stroke:var(--accent);fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;margin:-4px 0 -6px -6px}
 .welcome.start .head{padding-right:0;gap:10px}
 .welcome.start h1{font-size:clamp(34px,7vw,44px)}
@@ -417,11 +419,14 @@ textarea:focus,.field:focus{outline:none;border-color:var(--blue);box-shadow:0 0
  .col .rows.two .row .mark{width:26px;height:26px}
  .col>.hero{grid-column:1;grid-row:1/span 8;margin:0;border-radius:26px;align-self:center}
 
- .col.welcome.start{display:flex;flex-direction:column;max-width:620px;min-height:auto;padding-block:24px 28px;gap:16px}
- .col.welcome.start>.head{position:static}
- .col.welcome.start .illhome{width:220px;height:124px;margin-bottom:-10px}
- .col.welcome.start .form{gap:14px}
- .col.welcome.start .links{display:flex;flex-wrap:wrap;gap:4px 24px}
+ .col.welcome.start{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);max-width:1120px;min-height:auto;padding-block:40px 32px;gap:28px 72px;align-items:center}
+ .col.welcome.start>.lhs{grid-column:1;grid-row:1;gap:18px}
+ .col.welcome.start>.rhs{grid-column:2;grid-row:1/span 2;gap:18px}
+ .col.welcome.start>.links{grid-column:1;grid-row:2;align-self:start;display:grid;gap:2px}
+ .col.welcome.start>.lhs>.head{position:static;grid-row:auto}
+ .col.welcome.start .illhome{width:300px;height:169px;margin:0 0 -6px -8px}
+ .col.welcome.start h1{font-size:clamp(40px,3.8vw,50px)}
+ .col.welcome.start .form{gap:16px}
  /* App home on desktop: heading across the top, main card left, the rest right */
  .col.welcome.app{max-width:1120px;width:100%;grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);gap:14px 18px;padding-block:28px 32px;min-height:auto;align-content:start}
  .col.welcome.app>.head{grid-column:1/-1;grid-row:auto;position:static;align-self:auto}
@@ -623,9 +628,9 @@ const initials=n=>n.split(' ').map(x=>x[0]).join('');
 /* ---------- screens ---------- */
 const SC={
  welcome:()=>{const d=draft;const saved=d?(new Date(d.at).toDateString()===today.toDateString()?'today':'on '+new Date(d.at).toLocaleDateString('en-GB',{day:'numeric',month:'long'})):'';return `<div class="col enter welcome start">
-   ${ill('street','illhome')}
-   <div class="head"><h1>Let’s get this sorted.</h1><p class="lead">Tell us what’s gone wrong and we’ll put it right. It takes about five minutes and saves as you go.</p></div>
-   ${d?`<div class="card resume2"><div class="crow"><span class="hic">${I('player-play')}</span><div><b>Carry on where you left off</b><span>You’d got to question ${d.q} of ${d.n}. Saved ${saved}.</span></div></div><div class="cacts"><button type="button" class="btn go" data-resume>Carry on${tick}</button><button type="button" class="skip" data-restart>Start again</button></div></div>`:''}
+   <div class="lhs">${ill('street','illhome')}
+   <div class="head"><h1>Let’s get this sorted.</h1><p class="lead">Tell us what’s gone wrong and we’ll put it right. It takes about five minutes and saves as you go.</p></div></div>
+   <div class="rhs">${d?`<div class="card resume2"><div class="crow"><span class="hic">${I('player-play')}</span><div><b>Carry on where you left off</b><span>You’d got to question ${d.q} of ${d.n}. Saved ${saved}.</span></div></div><div class="cacts"><button type="button" class="btn go" data-resume>Carry on${tick}</button><button type="button" class="skip" data-restart>Start again</button></div></div>`:''}
    <div class="form">
      <div class="sub"><div class="lblrow"><label for="nm">Your name</label>${!S.guest?`<button type="button" class="ln" data-notyou>Not ${esc((S.name||'you').split(' ')[0])}?</button>`:''}</div><input class="field" id="nm" autocomplete="name" value="${esc(S.name)}" placeholder="First and last name"></div>
      <div class="sub"><label for="${S.addr?'ad':'pc'}">Your address</label>
@@ -634,7 +639,7 @@ const SC={
         ${S.addrs.length?`<div class="rows" role="radiogroup" aria-label="Pick your address">${S.addrs.map((a,i)=>`<button type="button" class="row compact" style="--i:${i}" role="radio" aria-checked="false" data-addr="${esc(a)}"><span class="i">${I('map-pin')}</span><span class="t">${esc(a)}</span><span class="mark">${tick}</span></button>`).join('')}</div>`:''}`}
      </div>
    </div>
-   <div class="startwrap"><p class="nudge" id="nudge" aria-live="polite" hidden></p><button type="button" class="btn go cta" data-go="story" data-need>Start${arrow}</button><p class="meta">Read by a named person in the right team, not a bot.</p></div>
+   <div class="startwrap"><p class="nudge" id="nudge" aria-live="polite" hidden></p><button type="button" class="btn go cta" data-go="story" data-need>Start${arrow}</button><p class="meta">Read by a named person in the right team, not a bot.</p></div></div>
    <div class="links">
      ${!S.guest?`<a class="lnk" href="#mine">${I('history',2)}See my complaints (2)</a>`:''}
      <a class="lnk" href="tel:03001231966">${I('phone-call',2)}Urgent? Call 0300 123 1966, any time</a>
