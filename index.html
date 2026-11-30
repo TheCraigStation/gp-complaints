@@ -356,7 +356,13 @@ textarea:focus,.field:focus{outline:none;border-color:var(--blue);box-shadow:0 0
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .idtile.on .ic,:root:not([data-theme="light"]) .nxt.done .ic{background:var(--green);color:var(--navy)}}
 .lhs,.rhs{display:grid;gap:22px}
 .lhs{justify-items:start}
-.illhome{width:270px;height:203px;stroke:var(--accent);fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;margin:-8px 0 -10px -6px}
+.illhome{width:270px;height:203px;stroke:var(--accent);fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;display:block;margin:0}
+.illwrap{position:relative;width:max-content;line-height:0;margin:-8px 0 -10px -6px}
+.run{position:absolute;top:calc(90.85% - 40px);width:3000px;height:80px;stroke:var(--accent);fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.run.l{right:93.1%}
+.run.r{left:93.1%}
+.app{overflow-x:clip}
+.welcome.start .rhs,.welcome.start .head{position:relative;z-index:1}
 .welcome.start .head{padding-right:0;gap:10px}
 .welcome.start h1{font-size:clamp(34px,7vw,44px)}
 .lblrow{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
@@ -480,12 +486,14 @@ textarea:focus,.field:focus{outline:none;border-color:var(--blue);box-shadow:0 0
 
  .screen:has(.welcome.start){justify-content:center}
  .col.welcome.start{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto 1fr;max-width:1060px;min-height:auto;padding-block:24px 28px;gap:24px 64px;align-items:start;align-content:center}
- .col.welcome.start>.lhs{grid-column:1;grid-row:1;gap:22px;padding-top:10px}
- .col.welcome.start>.lhs>.illhome{order:2}
+ .col.welcome.start>.lhs{grid-column:1;grid-row:1;gap:22px;padding-top:10px;align-self:stretch;grid-template-rows:auto 1fr}
+ .col.welcome.start>.lhs>.illwrap{order:2;align-self:end;margin:0 0 0 -10px}
+ .col.welcome.start .run{stroke-width:2.6}
+ .col.welcome.start>.rhs{padding-bottom:64px}
  .col.welcome.start>.rhs{grid-column:2;grid-row:1/span 2;gap:16px}
  .col.welcome.start>.lhs{grid-row:1/span 2}
  .col.welcome.start>.lhs>.head{position:static;grid-row:auto}
- .col.welcome.start .illhome{width:380px;height:285px;margin:0 0 0 -10px;stroke-width:2.6}
+ .col.welcome.start .illhome{width:400px;height:301px;margin:0;stroke-width:2.6}
  .col.welcome.start h1{font-size:clamp(42px,4vw,54px)}
  .col.welcome.start .lead{max-width:24em}
  .col.welcome.start .form{gap:16px}
@@ -638,6 +646,9 @@ const ill=(id,cls='ill')=>ILL[id]&&ILL[id].vb?`<svg class="${cls}" viewBox="${IL
 const ART2=()=>ill('street','art2');
 const ART=()=>ill('street','art');
 const RING=()=>ill('ring','ring');
+/* The drawing's ground line carries on off both edges of the page (the brand's continuous line). Drawn at natural size, 80px tall, line at y=40. */
+const RUNL=`<svg class="run l" viewBox="0 0 3000 80" width="3000" height="80" aria-hidden="true"><path d="M0 40H2400c70 0 110 6 170 2c26-2 40-24 24-30s-26 14-4 26c40 8 120 2 200 2c80 0 140-4 210 0"/></svg>`;
+const RUNR=`<svg class="run r" viewBox="0 0 3000 80" width="3000" height="80" aria-hidden="true"><path d="M0 40c60 0 100 4 150 0c26-2 40-24 24-30s-26 14-4 26c50 10 140 0 240 4s170-6 260-2c30 2 46-20 30-28s-28 12-6 26c60 10 160 4 300 4H3000"/></svg>`;
 const WAVE=`<svg class="wave" viewBox="0 0 400 30" preserveAspectRatio="none" aria-hidden="true"><path class="wl" d="M0 14C80 30 140 -2 220 12S340 30 400 8"/><path class="wf" d="M0 18C80 34 140 2 220 16S340 34 400 12V30H0Z"/></svg>`;
 
 /* ---------- the letter, one sentence per answer ---------- */
@@ -690,7 +701,7 @@ const initials=n=>n.split(' ').map(x=>x[0]).join('');
 /* ---------- screens ---------- */
 const SC={
  welcome:()=>{const d=draft;const saved=d?(new Date(d.at).toDateString()===today.toDateString()?'today':'on '+new Date(d.at).toLocaleDateString('en-GB',{day:'numeric',month:'long'})):'';return `<div class="col enter welcome start">
-   <div class="lhs">${ill('door','illhome')}
+   <div class="lhs"><div class="illwrap">${ill('door','illhome')}${RUNL}${RUNR}</div>
    <div class="head"><h1>Tell us what’s gone wrong.</h1><p class="lead">We’ll listen, look into it properly and tell you what we’ve done. It takes about five minutes, and you can stop and come back any time.</p></div></div>
    <div class="rhs">${d?`<div class="card resume2"><div class="crow"><span class="hic">${I('player-play')}</span><div><b>Carry on where you left off</b><span>You’d got to question ${d.q} of ${d.n}. Saved ${saved}.</span></div></div><div class="cacts"><button type="button" class="btn go" data-resume>Carry on${tick}</button><button type="button" class="skip" data-restart>Start again</button></div></div>`:''}
    <div class="idtiles">
