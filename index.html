@@ -672,7 +672,7 @@ function parts(){
 /* the sentence each screen has just written */
 const SENT={story:p=>p.own,cat:p=>p.about,told:p=>p.told,link:p=>p.told,where:p=>p.placeWhen,when:p=>p.placeWhen,impact:p=>p.impact,house:p=>p.house,want:p=>p.want,photo:p=>p.extra.trim(),who:p=>p.reach};
 let ADDED=null;
-const addedStrip=()=>ADDED&&ADDED.for===cur&&ADDED.text?`<div class="added" role="status"><span class="hic">${I('writing',1.75)}</span><div><b>${ADDED.own?'Added to your letter, in your words':'Added to your letter'}</b><q>${esc(ADDED.text.length>170?ADDED.text.slice(0,168).replace(/\s+\S*$/,'')+'…':ADDED.text)}</q></div></div>`:'';
+const addedStrip=()=>'';const _addedStripOld=()=>ADDED&&ADDED.for===cur&&ADDED.text?`<div class="added" role="status"><span class="hic">${I('writing',1.75)}</span><div><b>${ADDED.own?'Added to your letter, in your words':'Added to your letter'}</b><q>${esc(ADDED.text.length>170?ADDED.text.slice(0,168).replace(/\s+\S*$/,'')+'…':ADDED.text)}</q></div></div>`:'';
 /* who picks it up */
 const WHO=()=>({damp:{name:'Priya Shah',first:'Priya',c:'var(--teal)'},repair:{name:'Dan Okafor',first:'Dan',c:'var(--blue)'},asb:{name:'Leanne Moss',first:'Leanne',c:'var(--purple)'},communal:{name:'Leanne Moss',first:'Leanne',c:'var(--purple)'},rent:{name:'Sam Patel',first:'Sam',c:'var(--forest)'},newhome:{name:'Amira Begum',first:'Amira',c:'var(--teal)'}}[S.cat]||{name:'Jordan Lee',first:'Jordan',c:'var(--blue)'});
 const initials=n=>n.split(' ').map(x=>x[0]).join('');
