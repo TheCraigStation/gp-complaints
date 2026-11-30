@@ -10,7 +10,7 @@
   --blue:#1d4f91; --green:#7dc242; --navy:#082d40; --sky:#00b0f1; --amber:#fcab26; --red:#f22635;
   --teal:#007a86; --purple:#8d3387; --forest:#099246; --forest-ink:#0a6b36;
   --bg:#faf8f5; --ink:#0f2b3f; --ink2:#3a4d5e; --soft:#5d6d7b; --line:#dcd5cb; --row:#ffffff; --row-hover:#f3efe8; --sel:#edf7e3; --sel-line:#7dc242;
-  --q:#1d4f91; --cta:#1d4f91; --cta-ink:#fff; --field:#ffffff; --quiet:#f1ede6; --accent:#1d4f91;
+  --q:#1d4f91; --cta:#1d4f91; --cta-ink:#fff; --field:#ffffff; --quiet:#f1ede6; --accent:#1d4f91; --glow:radial-gradient(1100px 640px at 12% -8%,#dcedf0 0%,#f1f5f3 42%,#faf8f5 100%);
   --ease-out:cubic-bezier(0.23,1,0.32,1); --ease-in-out:cubic-bezier(0.77,0,0.175,1); --ease-drawer:cubic-bezier(0.32,0.72,0,1); --ease:var(--ease-out); --spring:var(--ease-out); --drawer:var(--ease-drawer); --shadow:0 1px 2px rgba(8,45,64,.04),0 10px 24px -18px rgba(8,45,64,.22);
   --brand:"Bariol","Quicksand","Nunito",system-ui,sans-serif;
   --body:"Bariol","Quicksand",system-ui,-apple-system,"Segoe UI",sans-serif;
@@ -24,10 +24,9 @@
 
 *{box-sizing:border-box}
 html,body{height:100%}
-:root[data-theme="dark"] html,:root[data-theme="dark"] body{background:var(--glow) fixed}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) html,:root:not([data-theme="light"]) body{background:var(--glow) fixed}}
-@media (max-width:899px){:root[data-theme="dark"] body{background-attachment:scroll} @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) body{background-attachment:scroll}}}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:19px;line-height:1.5;-webkit-font-smoothing:antialiased}
+html,body{background:var(--glow) fixed}
+@media (max-width:899px){body{background-attachment:scroll}}
+body{margin:0;color:var(--ink);font-family:var(--body);font-size:19px;line-height:1.5;-webkit-font-smoothing:antialiased}
 html[data-big] body{zoom:1.12}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--blue)}
 ::selection{background:var(--green);color:var(--navy)}
@@ -426,7 +425,7 @@ textarea:focus,.field:focus{outline:none;border-color:var(--blue);box-shadow:0 0
 .skip{color:var(--ink2);font-size:17px;font-weight:700;font-family:var(--brand);text-decoration:underline;text-underline-offset:4px;min-height:44px;display:inline-flex;align-items:center;padding:0 6px}
 
 /* Footer action */
-.act{position:sticky;bottom:0;background:linear-gradient(to top,var(--bg) 72%,transparent);--fade:var(--bg);padding-bottom:env(safe-area-inset-bottom,0px);margin-top:auto}
+.act{position:sticky;bottom:0;background:linear-gradient(to top,rgba(250,248,245,.96) 72%,rgba(250,248,245,0));--fade:var(--bg);padding-bottom:env(safe-area-inset-bottom,0px);margin-top:auto}
 .act .in{max-width:680px;margin:0 auto;padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px));padding-block:22px 18px;display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:12px 16px}
 .act .in.two .agree,.act .in.two .btn{flex:1 1 100%}
 .act:has(.two){background:var(--bg);border-top:1px solid var(--line)}
