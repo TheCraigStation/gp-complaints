@@ -223,6 +223,22 @@ textarea:focus,.field:focus{outline:none;border-color:var(--blue);box-shadow:0 0
 .trust b{display:block;font-family:var(--brand);font-weight:700;font-size:18px;line-height:1.25;margin-bottom:3px;color:var(--ink)}
 .trust span:not(.hic){display:block;font-size:17px;line-height:1.45;color:var(--ink2)}
 .trust .hic{background:var(--green);color:var(--navy)}
+/* Desktop welcome: hero left, the rest right, everything on one screen */
+@media (min-width:900px){
+ .col.welcome{max-width:1120px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);grid-template-rows:auto auto auto auto;gap:18px 40px;align-content:center;padding-block:32px;min-height:calc(100vh - 64px)}
+ .col.welcome .hero.land{grid-column:1;grid-row:1/span 4;margin:0;border-radius:26px;padding:44px 44px 120px;align-content:start}
+ .col.welcome .hero.land h1{margin-top:0;max-width:none;font-size:clamp(40px,4vw,52px)}
+ .col.welcome .hero.land .lead{padding-right:0;max-width:22em}
+ .col.welcome .art2{top:auto;bottom:44px;right:36px;width:210px;height:158px}
+ .col.welcome .steps,.col.welcome .trust,.col.welcome .urgent,.col.welcome .lnk{grid-column:2}
+ .col.welcome .steps{grid-template-columns:1fr;gap:14px}
+ .col.welcome .steps::before{left:17px;right:auto;top:18px;bottom:18px;width:2px;height:auto}
+ .col.welcome .steps li{grid-template-columns:36px minmax(0,1fr);column-gap:14px;align-items:center}
+ .col.welcome .steps li b{grid-column:2}
+ .col.welcome .steps li span:not(.n){grid-column:2;margin-top:-6px}
+ .col.welcome .steps .n{grid-row:1/span 2}
+ .col.welcome .lnk{justify-self:start}
+}
 .wave{position:absolute;left:0;right:0;bottom:-1px;width:100%;height:30px;display:block;overflow:visible}
 .wave .wf{fill:var(--bg)}
 .wave .wl{fill:none;stroke:var(--green);stroke-width:3;vector-effect:non-scaling-stroke}
