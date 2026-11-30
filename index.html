@@ -477,6 +477,8 @@ textarea:focus,.field:focus{outline:none;border-color:var(--blue);box-shadow:0 0
  .col>*{grid-column:2}
  .col>.head{grid-column:1;grid-row:1/span 8;align-self:start;position:sticky;top:92px;padding-right:0}
  .col>.head .ill{position:static;width:min(100%,340px);height:auto;aspect-ratio:4/3;margin-top:18px;order:9}
+ /* answers start level with the question, not the step pill above it */
+ .col:has(>.head>.step)>.head+*{margin-top:52px}
  .col.sending{display:flex;align-items:center;justify-content:center}
  .act{margin-top:0}
  .app .act .in{max-width:1120px;padding-top:14px}
