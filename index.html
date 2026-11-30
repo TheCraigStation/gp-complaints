@@ -470,8 +470,8 @@ textarea:focus,.field:focus{outline:none;border-color:var(--blue);box-shadow:0 0
  .col .rows.two .row .mark{width:26px;height:26px}
  .col>.hero{grid-column:1;grid-row:1/span 8;margin:0;border-radius:26px;align-self:center}
 
- .screen:has(.welcome.start){justify-content:flex-start}
- .col.welcome.start{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto 1fr;max-width:1080px;min-height:auto;padding-block:36px 32px;gap:24px 64px;align-items:start;align-content:start}
+ .screen:has(.welcome.start){justify-content:center}
+ .col.welcome.start{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto 1fr;max-width:1060px;min-height:auto;padding-block:24px 28px;gap:24px 64px;align-items:center;align-content:center}
  .col.welcome.start>.lhs{grid-column:1;grid-row:1;gap:18px;padding-top:6px}
  .col.welcome.start>.rhs{grid-column:2;grid-row:1/span 2;gap:16px}
  .col.welcome.start>.lhs{grid-row:1/span 2}
@@ -881,6 +881,10 @@ paintTheme();
 
 /* ---------- render ---------- */
 let lastCur=null;
+/* The home fills the window on desktop: scale it up to the space available (never down) */
+function fitHome(){const el=document.querySelector('.col.welcome.start');if(!el)return;if(innerWidth<900){el.style.zoom='';return}
+ const z=Math.max(1,Math.min(innerWidth/1150,innerHeight/680,1.8));el.style.zoom=z.toFixed(3)}
+addEventListener('resize',fitHome);
 function render(){
  if(cur!=='letter'&&window.speechSynthesis&&(speechSynthesis.speaking||READING)){speechSynthesis.cancel();READING=false}
  if(cur!=='story'&&S.rec&&SR){S.rec=false;try{REC&&REC.abort()}catch(e){}}
@@ -906,6 +910,7 @@ function render(){
  const rec=$('#rec'); if(rec)rec.addEventListener('click',()=>{if(SR){if(S.rec)finishListening();else startListening();return}if(S.voice)return;if(S.rec){S.rec=false;S.voice=42}else{S.rec=true}render()});
  const again=$('#again'); if(again)again.addEventListener('click',()=>{S.voice=0;S.rec=true;render()});
  const play=$('#play'); if(play)play.addEventListener('click',()=>{if(play.dataset.on)return;play.dataset.on='1';const t=play.innerHTML;play.innerHTML=I('player-pause')+'Playing… 0:42';setTimeout(()=>{play.innerHTML=t;delete play.dataset.on},3000)});
+ fitHome();
  if(same)window.scrollTo({top:y,behavior:'instant'});else window.scrollTo({top:0,behavior:'instant'});
  if(keep){const k=$('#screen '+keep);if(k)k.focus({preventScroll:true})}
  lastCur=cur;
