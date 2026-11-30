@@ -65,6 +65,7 @@ svg{flex:none}
 .col{width:100%;max-width:680px;margin:0 auto;padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px));padding-block:28px 24px;flex:1;display:flex;flex-direction:column;gap:28px}
 @media (min-width:720px){.col{padding-block:56px 40px;gap:34px}}
 .enter{animation:fwd 260ms var(--ease-out) both}
+.enter.same,.enter.same .rows>*,.enter.same .tiles>*,.enter.same .picks>*,.enter.same .modes>*{animation:none}
 .enter.bwd{animation-name:bwd}
 @keyframes fwd{from{opacity:0;transform:translateX(16px)}to{opacity:1;transform:none}}
 @keyframes bwd{from{opacity:0;transform:translateX(-16px)}to{opacity:1;transform:none}}
@@ -268,7 +269,7 @@ textarea:focus,.field:focus{outline:none;border-color:var(--blue);box-shadow:0 0
 :root[data-theme="dark"] .who .av{background:color-mix(in srgb,var(--c) 30%,var(--row));color:color-mix(in srgb,var(--c) 45%,white)}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .who .av{background:color-mix(in srgb,var(--c) 30%,var(--row));color:color-mix(in srgb,var(--c) 45%,white)}}
 .added{flex:1 1 100%;order:-2;display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:14px;background:var(--row);border:1px solid var(--sel-line);box-shadow:var(--shadow);opacity:1;transform:translateY(0);transition:opacity 400ms ease,transform 400ms ease}
-@starting-style{.added{opacity:0;transform:translateY(100%)}}
+@starting-style{.enter:not(.same)~.act .added,.act .added{opacity:0;transform:translateY(100%)}}
 .added.gone{opacity:0;transform:translateY(100%);transition-duration:250ms;pointer-events:none}
 .added .hic{width:40px;height:40px;border-radius:12px;background:var(--green);color:var(--navy)}
 .added .hic svg{width:22px;height:22px}
@@ -755,19 +756,21 @@ try{const t=localStorage.getItem('gp-theme');if(t&&!document.documentElement.dat
 paintTheme();
 
 /* ---------- render ---------- */
+let lastCur=null;
 function render(){
  if(cur!=='letter'&&window.speechSynthesis&&speechSynthesis.speaking)speechSynthesis.cancel();
- const first=!$('#screen').innerHTML;
+ const first=!$('#screen').innerHTML, same=lastCur===cur, y=window.scrollY;
+ const ae=document.activeElement, keep=same&&ae&&ae.closest('#screen')?(ae.dataset.v!==undefined?`[data-v="${CSS.escape(ae.dataset.v)}"]`:ae.id?'#'+ae.id:null):null;
  $('#screen').innerHTML=SC[cur]();
- if(dir==='bwd')$('.enter').classList.add('bwd');
- const h1=$('#screen h1');if(h1&&!first&&!(cur==='story'&&!S.story)){h1.tabIndex=-1;h1.focus({preventScroll:true})}
+ const root=$('.enter');if(dir==='bwd')root.classList.add('bwd');if(same)root.classList.add('same');
+ const h1=$('#screen h1');if(h1&&!first&&!same&&!(cur==='story'&&!S.story)){h1.tabIndex=-1;h1.focus({preventScroll:true})}
  const qs=Q(),i=qs.indexOf(cur),edge=cur==='welcome'||cur==='done'||cur==='sending';
  $('#prog').hidden=edge;
  $('#prog').innerHTML=qs.map((id,k)=>`<i class="${cur==='letter'||k<i?'on':k===i?'now':''}"></i>`).join('');
  $('#prog').setAttribute('aria-valuemax',qs.length);$('#prog').setAttribute('aria-valuenow',cur==='letter'?qs.length:i+1);$('#prog').setAttribute('aria-label',cur==='letter'?'All questions answered':`Question ${i+1} of ${qs.length}`);
  $('#hback').hidden=edge;
  $('#quit').setAttribute('aria-label',edge?'Back to MyPlace':'Save and finish later');
- const ta=$('#story'); if(ta){ta.addEventListener('input',e=>{S.story=e.target.value});if(!S.story)ta.focus({preventScroll:true})}
+ const ta=$('#story'); if(ta){ta.addEventListener('input',e=>{S.story=e.target.value});if(!S.story&&!same)ta.focus({preventScroll:true})}
  const ot=$('#other'); if(ot){ot.addEventListener('input',e=>{S.other=e.target.value});if(!S.other)ot.focus({preventScroll:true})}
  const wd=$('#whenDate'); if(wd){wd.addEventListener('input',e=>{S.whenDate=e.target.value});wd.addEventListener('change',e=>{S.whenDate=e.target.value})}
  const ok=$('#ok'); if(ok)ok.addEventListener('change',e=>{S.ok=e.target.checked;$('.act .btn').classList.toggle('wait',!S.ok);if(S.ok)$('#nudge').hidden=true});
@@ -775,10 +778,12 @@ function render(){
  const rec=$('#rec'); if(rec)rec.addEventListener('click',()=>{if(S.voice)return;if(S.rec){S.rec=false;S.voice=42}else{S.rec=true}render()});
  const again=$('#again'); if(again)again.addEventListener('click',()=>{S.voice=0;S.rec=true;render()});
  const play=$('#play'); if(play)play.addEventListener('click',()=>{if(play.dataset.on)return;play.dataset.on='1';const t=play.innerHTML;play.innerHTML=I('player-pause')+'Playing… 0:42';setTimeout(()=>{play.innerHTML=t;delete play.dataset.on},3000)});
- window.scrollTo({top:0,behavior:'instant'});
+ if(same)window.scrollTo({top:y,behavior:'instant'});else window.scrollTo({top:0,behavior:'instant'});
+ if(keep){const k=$('#screen '+keep);if(k)k.focus({preventScroll:true})}
+ lastCur=cur;
  const ad=$('.added'); if(ad)setTimeout(()=>{ad.classList.add('gone');setTimeout(()=>ad.remove(),320)},6000);
- if(ot&&!S.other)ot.scrollIntoView({block:'center',behavior:'instant'});
- if(wd&&!S.whenDate)wd.scrollIntoView({block:'center',behavior:'instant'});
+ if(ot&&!S.other&&!same)ot.scrollIntoView({block:'center',behavior:'instant'});
+ if(wd&&!S.whenDate&&!same)wd.scrollIntoView({block:'center',behavior:'instant'});
 }
 function goTo(id){const f=FLOW();const fwd=f.indexOf(id)>f.indexOf(cur);dir=fwd?'fwd':'bwd';
  if(id==='done'&&cur==='letter'){cur='sending';dir='fwd';render();setTimeout(()=>{if(cur==='sending')goTo('done')},1600);return}
