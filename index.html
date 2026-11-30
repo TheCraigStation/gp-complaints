@@ -40,10 +40,10 @@ svg{flex:none}
 /* Frame */
 .app{min-height:100%;display:flex;flex-direction:column}
 .bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--blue);border-bottom:0;color:#fff}
-:root[data-theme="dark"] .bar{background:#082d40}
+:root[data-theme="dark"] .bar{background:var(--glow) fixed;border-bottom:1px solid rgba(255,255,255,.1)}
 :root[data-theme="dark"] .act{background:linear-gradient(to top,rgba(15,45,85,.96) 72%,rgba(15,45,85,0))}
 :root[data-theme="dark"] .act:has(.two){background:rgba(15,45,85,.98)}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .bar{background:#082d40} :root:not([data-theme="light"]) .act{background:linear-gradient(to top,rgba(15,45,85,.96) 72%,rgba(15,45,85,0))} :root:not([data-theme="light"]) .act:has(.two){background:rgba(15,45,85,.98)}}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .bar{background:var(--glow) fixed;border-bottom:1px solid rgba(255,255,255,.1)} :root:not([data-theme="light"]) .act{background:linear-gradient(to top,rgba(15,45,85,.96) 72%,rgba(15,45,85,0))} :root:not([data-theme="light"]) .act:has(.two){background:rgba(15,45,85,.98)}}
 .bar .in{max-width:680px;margin:0 auto;padding-left:max(12px,env(safe-area-inset-left,0px));padding-right:max(12px,env(safe-area-inset-right,0px));padding-block:10px;display:grid;grid-template-columns:100px minmax(0,1fr) 100px;align-items:center;gap:8px;min-height:66px}
 @media (min-width:900px){.bar .in{min-height:74px}}
 .bar .r{display:flex;justify-content:flex-end;gap:4px}
