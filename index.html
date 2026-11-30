@@ -378,6 +378,10 @@ a.crow:hover{background:var(--row-hover)}
  .col .linkrow{flex-direction:column;align-items:flex-start;gap:10px;padding:14px;font-size:16px}
  .col .linkrow .chev{display:none}
  .col .nx{padding:12px 0}
+ .col .rows.two{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .col .rows.two .row{min-height:64px;padding:12px 14px;font-size:18px;gap:12px}
+ .col .rows.two .row .i{width:40px;height:40px}
+ .col .rows.two .row .mark{width:26px;height:26px}
  .col>.hero{grid-column:1;grid-row:1/span 8;margin:0;border-radius:26px;align-self:center}
 
  /* App home on desktop: heading across the top, main card left, the rest right */
@@ -501,9 +505,9 @@ const ics=()=>{const d=x=>x.toISOString().slice(0,10).replace(/-/g,'');const ev=
  return 'data:text/calendar;charset=utf-8,'+encodeURIComponent(`BEGIN:VCALENDAR\nVERSION:2.0\nPRODID:-//Great Places//MyPlace//EN\n${ev('Great Places will call me about my complaint',ack)}\n${ev('Great Places full answer is due',s1)}\nEND:VCALENDAR`)};
 
 /* single-select rows */
-const rowsSingle=(key,items,cls='')=>`<div class="rows" role="radiogroup">${items.map(it=>{const id=it.id||it,l=it.l||it;const on=S[key]===id,ic=it.icon||RICON[l];return `<button type="button" class="row ${cls}" role="radio" aria-checked="${on}" data-one="${key}" data-v="${esc(id)}">${ic?`<span class="i">${I(ic)}</span>`:''}<span class="t">${esc(l)}${it.s?`<small>${esc(it.s)}</small>`:''}</span><span class="mark">${tick}</span></button>`}).join('')}</div>`;
+const rowsSingle=(key,items,cls='')=>`<div class="rows${items.length>5?' two':''}" role="radiogroup">${items.map(it=>{const id=it.id||it,l=it.l||it;const on=S[key]===id,ic=it.icon||RICON[l];return `<button type="button" class="row ${cls}" role="radio" aria-checked="${on}" data-one="${key}" data-v="${esc(id)}">${ic?`<span class="i">${I(ic)}</span>`:''}<span class="t">${esc(l)}${it.s?`<small>${esc(it.s)}</small>`:''}</span><span class="mark">${tick}</span></button>`}).join('')}</div>`;
 /* multi-select rows */
-const rowsMulti=(key,items,solo)=>`<div class="rows">${items.map(l=>{const on=S[key].includes(l);return `<button type="button" class="row sq" role="checkbox" aria-checked="${on}" data-many="${key}" data-v="${esc(l)}" ${solo===l?'data-solo="1"':''}><span class="mark">${tick}</span>${RICON[l]?`<span class="i">${I(RICON[l])}</span>`:''}<span class="t">${esc(l)}</span></button>`}).join('')}</div>`;
+const rowsMulti=(key,items,solo)=>`<div class="rows${items.length>5?' two':''}">${items.map(l=>{const on=S[key].includes(l);return `<button type="button" class="row sq" role="checkbox" aria-checked="${on}" data-many="${key}" data-v="${esc(l)}" ${solo===l?'data-solo="1"':''}><span class="mark">${tick}</span>${RICON[l]?`<span class="i">${I(RICON[l])}</span>`:''}<span class="t">${esc(l)}</span></button>`}).join('')}</div>`;
 const tiles=(key,items,multi)=>`<div class="tiles" ${multi?'':'role="radiogroup"'}>${items.map(it=>{const id=it.id||it.l;const on=multi?S[key].includes(id):S[key]===id;return `<button type="button" class="tile" role="${multi?'checkbox':'radio'}" aria-checked="${on}" ${multi?`data-many="${key}"`:`data-one="${key}"`} data-v="${esc(id)}"><span class="ic">${I(it.icon)}</span><span>${esc(it.l)}</span><span class="mark">${tick}</span></button>`}).join('')}</div>`;
 
 const head=(id,h,lead)=>`<div class="head">${ill(id)}${qn(id)?`<span class="step">${qn(id)} of ${Q().length}</span>`:''}<h1>${h}</h1>${lead?`<p class="lead">${lead}</p>`:''}</div>`;
