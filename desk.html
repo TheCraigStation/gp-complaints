@@ -23,25 +23,36 @@
 /* ==========================================================================
    COMPLAINTS DESK: how everything looks
 
-   Layout idea: a work desk in three columns on a wide screen.
+   Layout idea: a calm two-part work desk.
      left    the handler's list of cases
-     middle  the case being worked on (briefing, letter, history)
-     right   the next step, plus what the customer can see
+     right   one white sheet for the case being worked on, with
+             - who it is and how to reach them
+             - one "next step" panel that always says what to do now
+             - tabs for the rest: Overview, Letter, History, Reply, customer's view
    On a phone you see one thing at a time: the list, then the case.
+
+   Design rules this file keeps to (from the Impeccable and Emil reviews):
+     - one white sheet, not boxes inside boxes
+     - colour only where it means something (deadline dots, the green button)
+     - nothing moves on things you do all day (tabs, switching case);
+       movement is kept for rare moments (a message appearing)
 
    Contents
      1. Colours and type (light and dark)
      2. Page basics
      3. Top bar
-     4. Shared pieces (pills, buttons, cards, headings)
-     5. The three-column desk
-     6. Case list (left)
-     7. The case (middle)
-     8. Next step and customer view (right)
-     9. Themes page
-    10. Toast message and demo note
-    11. Smaller screens
-    12. Reduced motion
+     4. Shared pieces (pills, buttons, links, headings)
+     5. The desk: list on the left, case on the right
+     6. Case list
+     7. Case header, next step and tabs
+     8. Overview tab
+     9. Letter and History tabs
+    10. Reply and promises tab
+    11. Customer's view tab
+    12. Themes page
+    13. Toast message and demo note
+    14. Smaller screens
+    15. Reduced motion
    ========================================================================== */
 
 
@@ -83,6 +94,12 @@
   --info-bg: #e3ecf7;
   --info-ink: #1d4f91;
 
+  /* The same four meanings as solid colours, for the small status dots */
+  --ok-dot: #099246;
+  --warn-dot: #e08a00;
+  --late-dot: #d92432;
+  --info-dot: #1d4f91;
+
   /* Anything Copilot drafted is marked in purple so it is never mistaken
      for a colleague's own words */
   --ai-bg: #f5ecf5;
@@ -119,6 +136,10 @@
     --late-ink: #ffb3b8;
     --info-bg: #1b4478;
     --info-ink: #cfe1f7;
+    --ok-dot: #7dc242;
+    --warn-dot: #fcab26;
+    --late-dot: #ff6b74;
+    --info-dot: #6fb7ff;
     --ai-bg: #2c2a5c;
     --ai-line: #4a3f7d;
     --ai-ink: #e6c6ef;
@@ -150,6 +171,10 @@
   --late-ink: #ffb3b8;
   --info-bg: #1b4478;
   --info-ink: #cfe1f7;
+  --ok-dot: #7dc242;
+  --warn-dot: #fcab26;
+  --late-dot: #ff6b74;
+  --info-dot: #6fb7ff;
   --ai-bg: #2c2a5c;
   --ai-line: #4a3f7d;
   --ai-ink: #e6c6ef;
@@ -179,6 +204,22 @@ body {
   font-size: 17px;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
+}
+
+/* The parts the browser draws itself, matched to the brand */
+::selection {
+  background: var(--green);
+  color: var(--navy);
+}
+
+textarea,
+input {
+  caret-color: var(--accent);
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
 }
 
 /* Paints the strip behind a phone's status bar in the bar's colour */
@@ -413,25 +454,6 @@ svg {
   color: var(--info-ink);
 }
 
-/* The purple "Copilot drafted this" marker */
-.ai-tag {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 3px 11px;
-  border-radius: 999px;
-  background: var(--ai-bg);
-  border: 1px solid var(--ai-line);
-  color: var(--ai-ink);
-  font-size: 14px;
-  font-weight: 700;
-}
-
-.ai-tag .icon {
-  width: 16px;
-  height: 16px;
-}
-
 /* Buttons. Green is the one "do it" button on each screen. */
 .button {
   display: inline-flex;
@@ -482,33 +504,39 @@ svg {
   }
 }
 
-/* White panels */
-.card {
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  padding: 20px;
-  box-shadow: var(--shadow);
-}
-
-/* Small capital label above a heading */
-.eyebrow {
-  font-size: 13px;
+/* A plain text link that jumps somewhere on the page */
+.text-link {
+  color: var(--accent);
   font-weight: 700;
-  letter-spacing: .06em;
-  text-transform: uppercase;
-  color: var(--ink-faint);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
-.section-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px 16px;
+/* The small coloured dot in front of a status */
+.dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex: none;
 }
 
-.section-head h2 {
+.dot-ok {
+  background: var(--ok-dot);
+}
+
+.dot-warn {
+  background: var(--warn-dot);
+}
+
+.dot-late {
+  background: var(--late-dot);
+}
+
+.dot-info {
+  background: var(--info-dot);
+}
+
+h2 {
   font-size: 20px;
 }
 
@@ -517,80 +545,85 @@ svg {
   font-size: 15px;
 }
 
-/* Only shown on a phone (see section 11) */
+/* Small label that marks something as Copilot's work */
+.copilot-note {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ai-ink);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.copilot-note .icon {
+  width: 18px;
+  height: 18px;
+}
+
+/* Only shown on a phone (see section 14) */
 .phone-only {
   display: none;
 }
 
 
-/* 5. THE THREE-COLUMN DESK ------------------------------------------------- */
+/* 5. THE DESK: LIST ON THE LEFT, CASE ON THE RIGHT -------------------------- */
 
 .desk {
   max-width: 1560px;
   margin: 0 auto;
   display: grid;
-  grid-template-columns: 320px minmax(0, 1fr) 390px;
+  grid-template-columns: 300px minmax(0, 1fr);
   align-items: start;
 }
 
-/* The left and right columns stay put while the middle scrolls */
-.queue,
-.side {
+
+/* 6. CASE LIST ------------------------------------------------------------- */
+
+.queue {
   position: sticky;
   top: calc(var(--bar-height) + env(safe-area-inset-top, 0px));
   max-height: calc(100dvh - var(--bar-height));
   overflow-y: auto;
-}
-
-
-/* 6. CASE LIST (LEFT) ------------------------------------------------------ */
-
-.queue {
-  padding-block: 24px 32px;
+  padding-block: 28px 32px;
   padding-left: max(16px, env(safe-area-inset-left, 0px));
-  padding-right: 12px;
+  padding-right: 16px;
   display: grid;
-  gap: 18px;
+  gap: 22px;
 }
 
 .queue-title {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  padding-inline: 8px;
-}
-
-.queue-title h2 {
-  font-size: 20px;
+  padding-inline: 12px;
 }
 
 .queue-group {
   display: grid;
-  gap: 6px;
+  gap: 4px;
 }
 
-.queue-group > .eyebrow {
-  padding-inline: 8px;
+.queue-group-title {
+  padding-inline: 12px;
+  color: var(--ink-faint);
+  font-size: 15px;
+  font-weight: 700;
 }
 
 .queue-item {
   display: grid;
-  gap: 4px;
+  gap: 2px;
   width: 100%;
-  padding: 12px 14px;
+  padding: 12px;
   border-radius: 12px;
   border: 1px solid transparent;
-  transition: background .15s ease, transform 160ms var(--ease-out);
+  transition: background .15s ease;
 }
 
-.queue-item:active {
-  transform: scale(.98);
-}
-
+/* The case you are looking at is white, like the sheet it opens */
 .queue-item[aria-current="true"] {
   background: var(--surface);
   border-color: var(--line);
-  box-shadow: var(--shadow);
 }
 
 .queue-item-top {
@@ -610,20 +643,19 @@ svg {
   font-size: 15px;
 }
 
-/* The deadline line under each name: coloured text, no background */
-.queue-item-deadline {
+.queue-item-status {
   display: flex;
   align-items: center;
-  gap: 6px;
-  margin-top: 2px;
+  gap: 8px;
+  margin-top: 4px;
+  color: var(--ink-soft);
   font-size: 15px;
-  font-weight: 700;
-  background: none;
+  font-variant-numeric: tabular-nums;
 }
 
-.queue-item-deadline .icon {
-  width: 16px;
-  height: 16px;
+.queue-item-status.is-late {
+  color: var(--late-ink);
+  font-weight: 700;
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -633,149 +665,243 @@ svg {
 }
 
 
-/* 7. THE CASE (MIDDLE) ----------------------------------------------------- */
+/* 7. CASE HEADER, NEXT STEP AND TABS --------------------------------------- */
 
+/* The white sheet */
 .case {
   min-width: 0;
-  padding: 28px 28px 56px;
+  min-height: calc(100dvh - var(--bar-height));
+  background: var(--surface);
+  border-inline: 1px solid var(--line);
+}
+
+/* Everything on the sheet lines up to this width and these side margins */
+.case-top,
+.tabs,
+.tab-panel {
+  padding-left: 44px;
+  padding-right: 44px;
+}
+
+.case-top {
+  padding-top: 32px;
   display: grid;
   gap: 24px;
-  border-inline: 1px solid var(--line);
-  min-height: calc(100dvh - var(--bar-height));
-  align-content: start;
 }
 
 .case-head {
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-start;
+  align-items: flex-end;
   justify-content: space-between;
-  gap: 12px;
+  gap: 12px 32px;
 }
 
 .case-head h1 {
   font-size: 32px;
-  margin-top: 4px;
+  letter-spacing: -0.01em;
 }
 
-.case-address {
-  display: flex;
-  align-items: center;
-  gap: 6px;
+.case-meta {
   margin-top: 4px;
   color: var(--ink-soft);
 }
 
-.case-address .icon {
-  width: 18px;
-  height: 18px;
+.case-contact {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 18px;
+  color: var(--ink-soft);
 }
 
-/* The clock: four milestones in a row, with a line that fills in green */
-.clock {
+.case-contact-line {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  user-select: all;
+}
+
+.case-contact .icon {
+  width: 18px;
+  height: 18px;
+  color: var(--ink-faint);
+}
+
+/* The "next step" panel: what to do now, then where the case is up to */
+.progress {
+  background: var(--surface-quiet);
+  border-radius: 14px;
+  padding: 20px 24px;
+  display: grid;
+  gap: 20px;
+}
+
+.progress-next {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+}
+
+.progress-next h2 {
+  font-size: 22px;
+}
+
+.progress-detail {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  margin-top: 4px;
+  color: var(--ink-soft);
+}
+
+/* Four milestones in a row. The line fills in green as they are passed. */
+.steps {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 
-.clock-step {
+.step {
   position: relative;
-  padding: 26px 12px 0 0;
+  padding: 22px 12px 0 0;
   display: grid;
-  gap: 2px;
+  gap: 0;
   align-content: start;
 }
 
-.clock-step::before {
+.step::before {
   content: "";
   position: absolute;
-  top: 7px;
+  top: 5px;
   left: 0;
   right: 0;
   height: 3px;
   background: var(--line);
 }
 
-.clock-step::after {
+.step::after {
   content: "";
   position: absolute;
   top: 0;
   left: 0;
-  width: 17px;
-  height: 17px;
+  width: 13px;
+  height: 13px;
   border-radius: 50%;
   background: var(--surface);
-  border: 3px solid var(--line);
+  box-shadow: inset 0 0 0 3px var(--line);
 }
 
-.clock-step.is-done::before,
-.clock-step.is-done::after {
+.step.is-done::before {
   background: var(--green);
-  border-color: var(--green);
 }
 
-.clock-step.is-now::after {
-  border-color: var(--accent);
-  box-shadow: 0 0 0 4px var(--info-bg);
+.step.is-done::after {
+  background: var(--green);
+  box-shadow: none;
 }
 
-.clock-step-title {
+.step.is-now::after {
+  box-shadow: inset 0 0 0 3px var(--accent);
+}
+
+.step-title {
   font-weight: 700;
+  font-size: 16px;
 }
 
-.clock-step-date {
+.step-detail {
   color: var(--ink-soft);
   font-size: 15px;
   font-variant-numeric: tabular-nums;
 }
 
-.clock-step .pill {
-  justify-self: start;
-  margin-top: 4px;
-}
-
-.clock-step.is-next .clock-step-title {
+.step.is-next .step-title,
+.step.is-next .step-detail {
   color: var(--ink-faint);
 }
 
-/* Briefing: tinted purple because Copilot wrote it */
-.briefing {
-  background: var(--ai-bg);
-  border: 1px solid var(--ai-line);
-  border-radius: 14px;
-  padding: 20px;
-  display: grid;
-  gap: 16px;
+/* Tabs. They stay at the top of the sheet as you scroll, so you can always move. */
+.tabs {
+  position: sticky;
+  top: calc(var(--bar-height) + env(safe-area-inset-top, 0px));
+  z-index: 5;
+  display: flex;
+  gap: 28px;
+  margin-top: 20px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+  overflow-x: auto;
+  scrollbar-width: none;
 }
 
-.briefing h3 {
-  font-size: 15px;
-  letter-spacing: .04em;
-  text-transform: uppercase;
+.tab {
+  padding: 14px 0 12px;
+  border-bottom: 3px solid transparent;
   color: var(--ink-soft);
-  margin-bottom: 8px;
+  font-weight: 700;
+  white-space: nowrap;
 }
 
-.briefing-summary {
-  font-size: 19px;
-  max-width: 62ch;
+.tab[aria-selected="true"] {
+  color: var(--ink);
+  border-bottom-color: var(--accent);
 }
 
-.flags {
+.tab-count {
+  margin-left: 6px;
+  color: var(--ink-faint);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+.tab-panel {
+  padding-top: 32px;
+  padding-bottom: 72px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .tab:not([aria-selected="true"]):hover {
+    color: var(--ink);
+  }
+}
+
+
+/* 8. OVERVIEW TAB ---------------------------------------------------------- */
+
+.overview {
+  max-width: 760px;
   display: grid;
-  gap: 8px;
+  gap: 32px;
 }
 
-.flag {
+.overview-summary {
+  margin-top: 10px;
+  font-size: 21px;
+  line-height: 1.45;
+}
+
+/* "Look at first": a plain list, each point with an icon in its meaning colour */
+.points {
+  display: grid;
+  margin-top: 6px;
+}
+
+.point {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
-  gap: 12px;
-  padding: 12px 14px;
-  border-radius: 12px;
-  background: var(--surface);
-  border: 1px solid var(--line);
+  gap: 14px;
+  padding: 14px 0;
+  border-top: 1px solid var(--line);
 }
 
-.flag-icon {
+.point:first-child {
+  border-top: 0;
+}
+
+.point-icon {
   width: 32px;
   height: 32px;
   border-radius: 50%;
@@ -783,49 +909,42 @@ svg {
   place-items: center;
 }
 
-.flag-icon .icon {
+.point-icon .icon {
   width: 18px;
   height: 18px;
 }
 
-.flag-text {
+.point-text {
   font-weight: 700;
 }
 
-.sources {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 6px;
+.point-sources {
+  margin-top: 2px;
+  color: var(--ink-faint);
+  font-size: 15px;
 }
 
-/* "Show me where this came from" chips under each briefing point */
-.source {
-  padding: 2px 10px;
-  border-radius: 999px;
-  border: 1px solid var(--line);
-  background: var(--surface);
+.point-sources .text-link {
+  font-weight: 400;
   color: var(--ink-soft);
-  font-size: 14px;
-  font-weight: 700;
-  transition: background .15s ease;
 }
 
-.briefing-columns {
+.overview-columns {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 20px;
+  gap: 32px;
 }
 
 .plain-list {
   display: grid;
-  gap: 6px;
+  gap: 8px;
+  margin-top: 10px;
 }
 
 .plain-list li {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
-  gap: 8px;
+  gap: 10px;
   align-items: start;
 }
 
@@ -833,15 +952,16 @@ svg {
   width: 18px;
   height: 18px;
   margin-top: 4px;
-  color: var(--ai-ink);
+  color: var(--ink-faint);
 }
 
 .pattern-note {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
-  gap: 10px;
-  padding-top: 14px;
-  border-top: 1px solid var(--ai-line);
+  gap: 12px;
+  padding: 16px 18px;
+  border-radius: 12px;
+  background: var(--ai-bg);
 }
 
 .pattern-note .icon {
@@ -849,24 +969,26 @@ svg {
   color: var(--ai-ink);
 }
 
-.feed-note {
-  color: var(--ink-faint);
-  font-size: 14px;
+
+/* 9. LETTER AND HISTORY TABS ----------------------------------------------- */
+
+.letter {
+  max-width: 720px;
+  display: grid;
+  gap: 16px;
 }
 
-/* The customer's letter */
-.letter {
+/* The letter sits on a tinted "paper" so it reads as the customer's, not ours */
+.letter-paper {
   display: grid;
   gap: 12px;
+  padding: 28px 32px;
+  border-radius: 14px;
+  background: var(--surface-quiet);
+  font-size: 18px;
 }
 
-.letter-body {
-  display: grid;
-  gap: 10px;
-  max-width: 66ch;
-}
-
-.letter-body p {
+.letter-paper p {
   padding: 2px 8px;
   margin-inline: -8px;
   border-radius: 8px;
@@ -877,10 +999,18 @@ svg {
   font-weight: 700;
 }
 
-/* History of the home */
 .history {
+  max-width: 820px;
   display: grid;
-  gap: 12px;
+  gap: 16px;
+}
+
+.history-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
 }
 
 .filter-row {
@@ -897,31 +1027,30 @@ svg {
   font-size: 15px;
   font-weight: 700;
   color: var(--ink-soft);
+  transition: background .15s ease;
 }
 
 .filter-chip[aria-pressed="true"] {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: var(--page);
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--surface);
 }
 
 .history-row {
   display: grid;
-  grid-template-columns: 108px 36px minmax(0, 1fr);
-  gap: 12px;
+  grid-template-columns: 112px 34px minmax(0, 1fr);
+  gap: 14px;
   align-items: start;
-  padding: 12px 8px;
-  margin-inline: -8px;
+  padding: 14px 0;
   border-top: 1px solid var(--line);
-  border-radius: 8px;
   transition: background .4s ease;
 }
 
 .history-date {
+  padding-top: 5px;
   color: var(--ink-soft);
   font-size: 15px;
   font-variant-numeric: tabular-nums;
-  padding-top: 5px;
 }
 
 .history-icon {
@@ -930,6 +1059,8 @@ svg {
   border-radius: 50%;
   display: grid;
   place-items: center;
+  background: var(--surface-quiet);
+  color: var(--ink-soft);
 }
 
 .history-icon .icon {
@@ -943,7 +1074,6 @@ svg {
 
 .history-detail {
   color: var(--ink-soft);
-  font-size: 16px;
 }
 
 .history-ref {
@@ -952,67 +1082,66 @@ svg {
   font-variant-numeric: tabular-nums;
 }
 
-/* Briefly lights up the line a source chip points to */
+/* Briefly lights up the line a "source" link points to */
 .is-highlighted {
   background: var(--warn-bg);
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .source:hover,
   .filter-chip:not([aria-pressed="true"]):hover {
     background: var(--surface-quiet);
   }
 }
 
 
-/* 8. NEXT STEP AND CUSTOMER VIEW (RIGHT) ----------------------------------- */
+/* 10. REPLY AND PROMISES TAB -----------------------------------------------
+   One column for the work. When writing a reply on a wide screen, the
+   customer's letter sits alongside so you can read it as you write.      */
 
-.side {
-  padding-block: 28px 40px;
-  padding-left: 20px;
-  padding-right: max(16px, env(safe-area-inset-right, 0px));
+.reply-layout {
   display: grid;
-  gap: 16px;
+  grid-template-columns: minmax(0, 600px) minmax(0, 1fr);
+  gap: 48px;
+  align-items: start;
 }
 
-.next-step {
+.work {
+  max-width: 600px;
   display: grid;
-  gap: 14px;
+  gap: 24px;
 }
 
-.next-step h2 {
-  font-size: 22px;
-}
-
-.message-preview {
-  padding: 12px 14px;
-  border-radius: 12px;
-  background: var(--surface-quiet);
-  color: var(--ink-soft);
-  font-size: 16px;
+.work-step {
+  display: grid;
+  gap: 8px;
 }
 
 .field-label {
-  display: block;
   font-weight: 700;
-  margin-bottom: 6px;
+  font-size: 18px;
+}
+
+.message-preview {
+  padding: 16px 18px;
+  border-radius: 12px;
+  background: var(--surface-quiet);
+  color: var(--ink-soft);
 }
 
 /* The three decision buttons: the handler decides, never Copilot */
 .choice-row {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 6px;
+  gap: 8px;
 }
 
 .choice {
-  padding: 10px 6px;
+  padding: 12px 8px;
   border-radius: 10px;
   border: 1px solid var(--line);
   background: var(--surface);
   text-align: center;
   font-weight: 700;
-  font-size: 15px;
   line-height: 1.25;
   transition: background .15s ease, transform 160ms var(--ease-out);
 }
@@ -1028,12 +1157,11 @@ svg {
 
 .reply-box {
   width: 100%;
-  min-height: 260px;
-  padding: 12px 14px;
+  min-height: 340px;
+  padding: 14px 16px;
   border-radius: 12px;
   border: 1px solid var(--line);
   background: var(--surface);
-  font-size: 16px;
   line-height: 1.5;
   resize: vertical;
 }
@@ -1042,10 +1170,9 @@ svg {
 .drafting {
   display: grid;
   gap: 10px;
-  padding: 14px;
+  padding: 16px;
   border-radius: 12px;
   background: var(--ai-bg);
-  border: 1px solid var(--ai-line);
   color: var(--ai-ink);
   font-weight: 700;
 }
@@ -1076,89 +1203,74 @@ svg {
   }
 }
 
-/* Promises: being written (editable) and being kept (tick list) */
+/* Promises being written: a row each, separated by hairlines */
 .promise-list {
   display: grid;
-  gap: 8px;
 }
 
 .promise-edit {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 6px 8px;
-  padding: 10px;
-  border-radius: 12px;
-  border: 1px solid var(--line);
-  background: var(--surface-quiet);
+  grid-template-columns: minmax(0, 1fr) 170px 150px 40px;
+  gap: 8px;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
 }
 
 .promise-edit input,
 .promise-edit textarea {
   width: 100%;
   min-width: 0;
-  padding: 7px 10px;
+  padding: 8px 10px;
   border-radius: 8px;
   border: 1px solid var(--line);
   background: var(--surface);
   font-size: 16px;
-}
-
-.promise-edit-text {
-  grid-column: 1;
-  resize: none;
   line-height: 1.35;
 }
 
+.promise-edit textarea {
+  resize: none;
+}
+
 .promise-edit-remove {
-  grid-column: 2;
-  width: 38px;
-  height: 38px;
+  width: 40px;
+  height: 40px;
   border-radius: 8px;
   display: grid;
   place-items: center;
   color: var(--ink-faint);
 }
 
-.promise-edit-details {
-  grid-column: 1 / -1;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 150px);
-  gap: 8px;
-}
-
+/* Promises being kept: a tick list */
 .promise {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: 12px;
-  align-items: start;
-  padding: 12px;
-  border-radius: 12px;
-  border: 1px solid var(--line);
-  background: var(--surface);
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 14px;
+  align-items: center;
+  padding: 14px 0;
+  border-top: 1px solid var(--line);
   cursor: pointer;
 }
 
 .promise input {
   width: 22px;
   height: 22px;
-  margin: 2px 0 0;
+  margin: 0;
   accent-color: var(--green);
 }
 
 .promise-text {
+  display: block;
   font-weight: 700;
 }
 
 .promise.is-done .promise-text {
-  text-decoration: line-through;
   color: var(--ink-faint);
+  text-decoration: line-through;
 }
 
-.promise-meta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 10px;
+.promise-owner {
+  display: block;
   color: var(--ink-soft);
   font-size: 15px;
 }
@@ -1166,7 +1278,7 @@ svg {
 .check-line {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
-  gap: 10px;
+  gap: 12px;
   align-items: start;
   font-weight: 700;
   cursor: pointer;
@@ -1185,62 +1297,65 @@ svg {
   gap: 6px;
 }
 
-/* Contact card */
-.contact {
-  display: grid;
-  gap: 8px;
-}
-
-.contact-line {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  user-select: all;
-  overflow-wrap: anywhere;
-}
-
-.contact-line .icon {
-  color: var(--ink-faint);
-}
-
-/* "What the customer sees": a small copy of their tracker in MyPlace */
-.customer-view {
-  display: grid;
-  gap: 12px;
+/* The customer's letter alongside the reply being written */
+.reference {
+  position: sticky;
+  top: calc(var(--bar-height) + 72px);
+  max-height: calc(100dvh - var(--bar-height) - 96px);
+  overflow-y: auto;
+  padding: 20px 24px;
+  border-radius: 14px;
   background: var(--surface-quiet);
-  box-shadow: none;
+  display: grid;
+  gap: 10px;
+  font-size: 16px;
+  color: var(--ink-soft);
 }
 
-.customer-view-head {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  color: var(--ink-soft);
-  font-weight: 700;
-  font-size: 15px;
+.reference h3 {
+  font-size: 17px;
+  color: var(--ink);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .promise-edit-remove:hover {
+    background: var(--surface-quiet);
+  }
+}
+
+
+/* 11. CUSTOMER'S VIEW TAB --------------------------------------------------
+   A copy of the tracker the customer has in MyPlace, in their words.     */
+
+.customer-view {
+  max-width: 460px;
+  display: grid;
+  gap: 16px;
 }
 
 .tracker {
   display: grid;
-  gap: 10px;
+  gap: 14px;
+  padding: 24px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
 }
 
 .tracker-step {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
-  gap: 10px;
+  gap: 12px;
   align-items: start;
 }
 
 .tracker-dot {
   width: 24px;
   height: 24px;
+  margin-top: 1px;
   border-radius: 50%;
   display: grid;
   place-items: center;
   border: 2px solid var(--line);
-  background: var(--surface);
-  margin-top: 1px;
 }
 
 .tracker-dot .icon {
@@ -1267,47 +1382,68 @@ svg {
 }
 
 .tracker-step span {
-  font-size: 15px;
   color: var(--ink-soft);
+  font-size: 15px;
+}
+
+.tracker-step.is-next span {
+  color: var(--ink-faint);
 }
 
 
-/* 9. THEMES PAGE ----------------------------------------------------------- */
+/* 12. THEMES PAGE ---------------------------------------------------------- */
 
 .themes {
-  max-width: 1120px;
+  max-width: 1100px;
   margin: 0 auto;
-  padding-block: 32px 56px;
+  min-height: calc(100dvh - var(--bar-height));
+  background: var(--surface);
+  border-inline: 1px solid var(--line);
+  padding-block: 40px 72px;
   padding-left: max(20px, env(safe-area-inset-left, 0px));
   padding-right: max(20px, env(safe-area-inset-right, 0px));
   display: grid;
-  gap: 28px;
+  gap: 40px;
+  align-content: start;
+}
+
+.themes > * {
+  width: 100%;
+  max-width: 940px;
+  margin-inline: auto;
 }
 
 .themes-head h1 {
   font-size: 32px;
+  letter-spacing: -0.01em;
 }
 
 .themes-head p {
-  color: var(--ink-soft);
-  max-width: 60ch;
   margin-top: 6px;
+  max-width: 60ch;
+  color: var(--ink-soft);
 }
 
+/* Four headline figures in one quiet strip */
 .figures {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 12px;
+  border-block: 1px solid var(--line);
 }
 
 .figure {
   display: grid;
   gap: 2px;
-  padding: 16px 18px;
+  padding: 18px 20px 18px 0;
+}
+
+.figure + .figure {
+  padding-left: 20px;
+  border-left: 1px solid var(--line);
 }
 
 .figure-number {
-  font-size: 34px;
+  font-size: 30px;
   font-weight: 700;
   line-height: 1.1;
   font-variant-numeric: tabular-nums;
@@ -1319,20 +1455,25 @@ svg {
 
 .themes-columns {
   display: grid;
-  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
-  gap: 20px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 56px;
   align-items: start;
 }
 
 .panel {
   display: grid;
-  gap: 16px;
+  gap: 18px;
 }
 
-/* A bar for each topic. One colour, because it is one kind of thing counted. */
+.panel-head {
+  display: grid;
+  gap: 2px;
+}
+
+/* A bar for each row. One colour, because it is one kind of thing counted. */
 .bar-list {
   display: grid;
-  gap: 12px;
+  gap: 14px;
 }
 
 .bar-row {
@@ -1349,7 +1490,7 @@ svg {
 
 .bar-track {
   grid-column: 1 / -1;
-  height: 10px;
+  height: 8px;
   border-radius: 0 4px 4px 0;
   background: var(--surface-quiet);
 }
@@ -1364,7 +1505,7 @@ svg {
 .hot-spot {
   display: grid;
   gap: 2px;
-  padding: 12px 0;
+  padding: 14px 0;
   border-top: 1px solid var(--line);
 }
 
@@ -1377,22 +1518,17 @@ svg {
   font-weight: 700;
 }
 
+.hot-spot-finding {
+  color: var(--ink-soft);
+}
+
 .hot-spot-idea {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  color: var(--ai-ink);
+  color: var(--ink-soft);
   font-size: 15px;
-  font-weight: 700;
-}
-
-.hot-spot-idea .icon {
-  width: 16px;
-  height: 16px;
 }
 
 
-/* 10. TOAST MESSAGE AND DEMO NOTE ------------------------------------------ */
+/* 13. TOAST MESSAGE AND DEMO NOTE ------------------------------------------ */
 
 .toast {
   position: fixed;
@@ -1410,10 +1546,11 @@ svg {
   animation: toast-in 240ms var(--ease-out);
 }
 
+/* Slides up a little as it appears. Starts nearly in place, never from nothing. */
 @keyframes toast-in {
   from {
     opacity: 0;
-    transform: translate(-50%, 8px);
+    transform: translate(-50%, 8px) scale(.97);
   }
 }
 
@@ -1432,26 +1569,30 @@ svg {
 }
 
 
-/* 11. SMALLER SCREENS ------------------------------------------------------ */
+/* 14. SMALLER SCREENS ------------------------------------------------------ */
 
-/* Laptop: the right column moves underneath the case */
-@media (max-width: 1239px) {
+/* Laptop: narrower list, and the letter moves below the reply */
+@media (max-width: 1279px) {
   .desk {
-    grid-template-columns: 300px minmax(0, 1fr);
+    grid-template-columns: 270px minmax(0, 1fr);
   }
 
-  .side {
-    grid-column: 2;
+  .case-top,
+  .tabs,
+  .tab-panel {
+    padding-left: 32px;
+    padding-right: 32px;
+  }
+
+  .reply-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+  }
+
+  .reference {
     position: static;
     max-height: none;
-    padding: 0 28px 56px;
-    border-left: 1px solid var(--line);
-  }
-
-  .case {
-    min-height: 0;
-    border-right: 0;
-    padding-bottom: 28px;
+    max-width: 600px;
   }
 }
 
@@ -1461,40 +1602,46 @@ svg {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .queue,
-  .side {
-    position: static;
-    max-height: none;
-  }
-
   /* data-pane says which one is showing: the list or the case */
   .desk[data-pane="queue"] .case,
-  .desk[data-pane="queue"] .side,
   .desk[data-pane="case"] .queue {
     display: none;
   }
 
   .queue {
+    position: static;
+    max-height: none;
     padding-right: max(16px, env(safe-area-inset-right, 0px));
   }
 
   .case {
     border: 0;
-    padding-block: 20px 24px;
+  }
+
+  .case-top,
+  .tabs,
+  .tab-panel {
     padding-left: max(16px, env(safe-area-inset-left, 0px));
     padding-right: max(16px, env(safe-area-inset-right, 0px));
   }
 
-  .side {
-    grid-column: 1;
-    border: 0;
-    padding-block: 0 40px;
-    padding-left: max(16px, env(safe-area-inset-left, 0px));
-    padding-right: max(16px, env(safe-area-inset-right, 0px));
+  .case-top {
+    padding-top: 16px;
+    gap: 18px;
+  }
+
+  .tabs {
+    gap: 22px;
+  }
+
+  .tab-panel {
+    padding-top: 24px;
+    padding-bottom: 48px;
   }
 
   .phone-only {
     display: inline-flex;
+    justify-self: start;
   }
 
   .bar-title,
@@ -1514,22 +1661,39 @@ svg {
     font-size: 26px;
   }
 
-  .clock {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    row-gap: 18px;
+  .progress {
+    padding: 16px;
   }
 
-  .briefing-columns,
+  .progress-next .button {
+    width: 100%;
+  }
+
+  /* On a phone the milestones show their names only. The dates are in the line above. */
+  .step-detail {
+    display: none;
+  }
+
+  .step-title {
+    font-size: 14px;
+  }
+
+  .overview-summary {
+    font-size: 19px;
+  }
+
+  .overview-columns,
   .themes-columns {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .figures {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .letter-paper {
+    padding: 20px;
+    font-size: 17px;
   }
 
   .history-row {
-    grid-template-columns: 36px minmax(0, 1fr);
+    grid-template-columns: 34px minmax(0, 1fr);
   }
 
   .history-date {
@@ -1541,9 +1705,55 @@ svg {
   .history-icon {
     grid-row: 1 / span 2;
   }
+
+  .promise-edit {
+    grid-template-columns: minmax(0, 1fr) 40px;
+  }
+
+  .promise-edit textarea {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .promise-edit-remove {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .promise-edit input {
+    grid-column: 1 / -1;
+  }
+
+  .promise {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .promise .pill {
+    grid-column: 2;
+    justify-self: start;
+  }
+
+  .themes {
+    border: 0;
+    padding-block: 24px 48px;
+    gap: 32px;
+  }
+
+  .figures {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .figure:nth-child(3) {
+    padding-left: 0;
+    border-left: 0;
+  }
+
+  .figure:nth-child(n + 3) {
+    border-top: 1px solid var(--line);
+  }
 }
 
-/* Very narrow phones: hide the tab icons so both tabs fit */
+/* Very narrow phones: hide the tab icons in the top bar so both fit */
 @media (max-width: 400px) {
   .bar-tab .icon {
     display: none;
@@ -1551,13 +1761,12 @@ svg {
 }
 
 
-/* 12. REDUCED MOTION -------------------------------------------------------
+/* 15. REDUCED MOTION -------------------------------------------------------
    For people who have asked their device for less movement.              */
 
 @media (prefers-reduced-motion: reduce) {
   .button:active,
   .choice:active,
-  .queue-item:active,
   .icon-button:active {
     transform: none;
   }
@@ -1602,7 +1811,7 @@ svg {
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
 <script>
-const ICONS = {"alert-triangle":"<path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\"/>  <path d=\"M12 9v4\" />  <path d=\"M10.363 3.591l-8.106 13.534a1.914 1.914 0 0 0 1.636 2.871h16.214a1.914 1.914 0 0 0 1.636 -2.87l-8.106 -13.536a1.914 1.914 0 0 0 -3.274 0z\" />  <path d=\"M12 16h.01\" />","arrow-down":"<path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\"/>  <path d=\"M12 5l0 14\" />  <path d=\"M18 13l-6 6\" />  <path d=\"M6 13l6 6\" />","arrow-left":"<path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\"/>  <path d=\"M5 12l14 0\" />  <path d=\"M5 12l6 6\" />  <path d=\"M5 12l6 -6\" />","arrow-right":"<path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\"/>  <path d=\"M5 12l14 0\" />  <path d=\"M13 18l6 -6\" />  <path d=\"M13 6l6 6\" />","bulb":"<path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\"/>  <path d=\"M3 12h1m8 -9v1m8 8h1m-15.4 -6.4l.7 .7m12.1 -.7l-.7 .7\" />  <path d=\"M9 16a5 5 0 1 1 6 0a3.5 3.5 0 0 0 -1 3a2 2 0 0 1 -4 0a3.5 3.5 0 0 0 -1 -3\" />  <path d=\"M9.7 17l4.6 0\" />","chart-bar":"<path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\"/>  <path d=\"M3 13a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v6a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1z\" />  <path d=\"M15 9a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v10a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1z\" />  <path d=\"M9 5a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v14a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1z\" />  <path d=\"M4 20h14\" />","check":"<path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\"/>  <path d=\"M5 12l5 5l10 -10\" />","circle-check":"<path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\"/>  <path d=\"M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0 -18 0\" />  <path d=\"M9 12l2 2l4 -4\" />","clock":"<path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\"/>  <path d=\"M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0\" />  <path d=\"M12 7v5l3 3\" />","eye":"<path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\"/>  <path d=\"M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0\" />  <path d=\"M21 12c-2.4 4 -5.4 6 -9 6c-3.6 0 -6.6 -2 -9 -6c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6\" />","flag":"<path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\"/>  <path d=\"M5 5a5 5 0 0 1 7 0a5 5 0 0 0 7 0v9a5 5 0 0 1 -7 0a5 5 0 0 0 -7 0v-9z\" />  <path d=\"M5 21v-7\" />","hourglass":"<path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\"/>  <path d=\"M6.5 7h11\" />  <path d=\"M6.5 17h11\" />  <path d=\"M6 20v-2a6 6 0 1 1 12 0v2a1 1 0 0 1 -1 1h-10a1 1 0 0 1 -1 -1z\" />  <path d=\"M6 4v2a6 6 0 1 0 12 0v-2a1 1 0 0 0 -1 -1h-10a1 1 0 0 0 -1 1z\" />","inbox":"<path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\"/>  <path d=\"M4 4m0 2a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2z\" />  <path d=\"M4 13h3l3 3h4l3 -3h3\" />","mail":"<path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\"/>  <path d=\"M3 7a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-10z\" />  <path d=\"M3 7l9 6l9 -6\" />","map-pin":"<path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\"/>  <path d=\"M9 11a3 3 0 1 0 6 0a3 3 0 0 0 -6 0\" />  <path d=\"M17.657 16.657l-4.243 4.243a2 2 0 0 1 -2.827 0l-4.244 -4.243a8 8 0 1 1 11.314 0z\" />","message-report":"<path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\"/>  <path d=\"M18 4a3 3 0 0 1 3 3v8a3 3 0 0 1 -3 3h-5l-5 3v-3h-2a3 3 0 0 1 -3 -3v-8a3 3 0 0 1 3 -3h12z\" />  <path d=\"M12 8v3\" />  <path d=\"M12 14v.01\" />","moon":"<path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\"/>  <path d=\"M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454z\" />","phone":"<path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\"/>  <path d=\"M5 4h4l2 5l-2.5 1.5a11 11 0 0 0 5 5l1.5 -2.5l5 2v4a2 2 0 0 1 -2 2a16 16 0 0 1 -15 -15a2 2 0 0 1 2 -2\" />","send":"<path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\"/>  <path d=\"M10 14l11 -11\" />  <path d=\"M21 3l-6.5 18a.55 .55 0 0 1 -1 0l-3.5 -7l-7 -3.5a.55 .55 0 0 1 0 -1l18 -6.5\" />","sparkles":"<path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\"/>  <path d=\"M16 18a2 2 0 0 1 2 2a2 2 0 0 1 2 -2a2 2 0 0 1 -2 -2a2 2 0 0 1 -2 2zm0 -12a2 2 0 0 1 2 2a2 2 0 0 1 2 -2a2 2 0 0 1 -2 -2a2 2 0 0 1 -2 2zm-7 12a6 6 0 0 1 6 -6a6 6 0 0 1 -6 -6a6 6 0 0 1 -6 6a6 6 0 0 1 6 6z\" />","sun":"<path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\"/>  <path d=\"M12 12m-4 0a4 4 0 1 0 8 0a4 4 0 1 0 -8 0\" />  <path d=\"M3 12h1m8 -9v1m8 8h1m-9 8v1m-6.4 -15.4l.7 .7m12.1 -.7l-.7 .7m0 11.4l.7 .7m-12.1 -.7l-.7 .7\" />","tool":"<path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\"/>  <path d=\"M7 10h3v-3l-3.5 -3.5a6 6 0 0 1 8 8l6 6a2 2 0 0 1 -3 3l-6 -6a6 6 0 0 1 -8 -8l3.5 3.5\" />","x":"<path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\"/>  <path d=\"M18 6l-12 12\" />  <path d=\"M6 6l12 12\" />"};
+const ICONS = {"alert-triangle":"<path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\"/>  <path d=\"M12 9v4\" />  <path d=\"M10.363 3.591l-8.106 13.534a1.914 1.914 0 0 0 1.636 2.871h16.214a1.914 1.914 0 0 0 1.636 -2.87l-8.106 -13.536a1.914 1.914 0 0 0 -3.274 0z\" />  <path d=\"M12 16h.01\" />","arrow-left":"<path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\"/>  <path d=\"M5 12l14 0\" />  <path d=\"M5 12l6 6\" />  <path d=\"M5 12l6 -6\" />","arrow-right":"<path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\"/>  <path d=\"M5 12l14 0\" />  <path d=\"M13 18l6 -6\" />  <path d=\"M13 6l6 6\" />","bulb":"<path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\"/>  <path d=\"M3 12h1m8 -9v1m8 8h1m-15.4 -6.4l.7 .7m12.1 -.7l-.7 .7\" />  <path d=\"M9 16a5 5 0 1 1 6 0a3.5 3.5 0 0 0 -1 3a2 2 0 0 1 -4 0a3.5 3.5 0 0 0 -1 -3\" />  <path d=\"M9.7 17l4.6 0\" />","chart-bar":"<path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\"/>  <path d=\"M3 13a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v6a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1z\" />  <path d=\"M15 9a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v10a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1z\" />  <path d=\"M9 5a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v14a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1z\" />  <path d=\"M4 20h14\" />","check":"<path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\"/>  <path d=\"M5 12l5 5l10 -10\" />","flag":"<path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\"/>  <path d=\"M5 5a5 5 0 0 1 7 0a5 5 0 0 0 7 0v9a5 5 0 0 1 -7 0a5 5 0 0 0 -7 0v-9z\" />  <path d=\"M5 21v-7\" />","inbox":"<path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\"/>  <path d=\"M4 4m0 2a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2z\" />  <path d=\"M4 13h3l3 3h4l3 -3h3\" />","mail":"<path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\"/>  <path d=\"M3 7a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-10z\" />  <path d=\"M3 7l9 6l9 -6\" />","message-report":"<path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\"/>  <path d=\"M18 4a3 3 0 0 1 3 3v8a3 3 0 0 1 -3 3h-5l-5 3v-3h-2a3 3 0 0 1 -3 -3v-8a3 3 0 0 1 3 -3h12z\" />  <path d=\"M12 8v3\" />  <path d=\"M12 14v.01\" />","moon":"<path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\"/>  <path d=\"M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454z\" />","phone":"<path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\"/>  <path d=\"M5 4h4l2 5l-2.5 1.5a11 11 0 0 0 5 5l1.5 -2.5l5 2v4a2 2 0 0 1 -2 2a16 16 0 0 1 -15 -15a2 2 0 0 1 2 -2\" />","send":"<path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\"/>  <path d=\"M10 14l11 -11\" />  <path d=\"M21 3l-6.5 18a.55 .55 0 0 1 -1 0l-3.5 -7l-7 -3.5a.55 .55 0 0 1 0 -1l18 -6.5\" />","sparkles":"<path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\"/>  <path d=\"M16 18a2 2 0 0 1 2 2a2 2 0 0 1 2 -2a2 2 0 0 1 -2 -2a2 2 0 0 1 -2 2zm0 -12a2 2 0 0 1 2 2a2 2 0 0 1 2 -2a2 2 0 0 1 -2 -2a2 2 0 0 1 -2 2zm-7 12a6 6 0 0 1 6 -6a6 6 0 0 1 -6 -6a6 6 0 0 1 -6 6a6 6 0 0 1 6 6z\" />","sun":"<path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\"/>  <path d=\"M12 12m-4 0a4 4 0 1 0 8 0a4 4 0 1 0 -8 0\" />  <path d=\"M3 12h1m8 -9v1m8 8h1m-9 8v1m-6.4 -15.4l.7 .7m12.1 -.7l-.7 .7m0 11.4l.7 .7m-12.1 -.7l-.7 .7\" />","tool":"<path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\"/>  <path d=\"M7 10h3v-3l-3.5 -3.5a6 6 0 0 1 8 8l6 6a2 2 0 0 1 -3 3l-6 -6a6 6 0 0 1 -8 -8l3.5 3.5\" />","x":"<path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\"/>  <path d=\"M18 6l-12 12\" />  <path d=\"M6 6l12 12\" />"};
 /* ==========================================================================
    SAMPLE DATA for the Complaints Desk demo
 
@@ -2029,14 +2238,16 @@ const DESK_DATA = {
      3. Where a case is up to (labels, colours, milestones)
      4. Drawing the top bar
      5. Drawing the case list
-     6. Drawing the case (briefing, letter, history)
-     7. Drawing the next step (acknowledge, reply, promises, close)
-     8. Drawing what the customer sees
-     9. Drawing the Themes page
-    10. Putting the page together
-    11. What the handler can do (actions)
-    12. Listening for clicks and typing
-    13. Starting up
+     6. Drawing the case header, next step and tabs
+     7. Drawing the Overview tab
+     8. Drawing the Letter and History tabs
+     9. Drawing the Reply and promises tab
+    10. Drawing the customer's view tab
+    11. Drawing the Themes page
+    12. Putting the page together
+    13. What the handler can do (actions)
+    14. Listening for clicks, typing and keys
+    15. Starting up
    ========================================================================== */
 
 
@@ -2204,14 +2415,6 @@ function caseDates(complaint) {
 
 /* 3. WHERE A CASE IS UP TO ------------------------------------------------- */
 
-const STATUS_LABELS = {
-  new: "New",
-  investigating: "Looking into it",
-  replied: "Reply sent",
-  confirming: "Checking it’s sorted",
-  closed: "Closed",
-};
-
 const OUTCOMES = {
   upheld: {
     label: "Upheld",
@@ -2229,9 +2432,9 @@ const OUTCOMES = {
 
 /* The three kinds of thing in a home's history */
 const HISTORY_KINDS = {
-  repair: { label: "Repairs", icon: "tool", tone: "info" },
-  complaint: { label: "Complaints", icon: "message-report", tone: "warn" },
-  contact: { label: "Contact", icon: "phone", tone: "ok" },
+  repair: { label: "Repairs", icon: "tool" },
+  complaint: { label: "Complaints", icon: "message-report" },
+  contact: { label: "Contact", icon: "phone" },
 };
 
 function promisesKept(complaint) {
@@ -2243,45 +2446,34 @@ function allPromisesKept(complaint) {
 }
 
 /* The one line that says what a case needs, shown in the list and the header.
-   Returns the words, a meaning colour and an icon name. */
+   Returns the words and a meaning colour. */
 function describeDeadline(complaint) {
   const dates = caseDates(complaint);
   const firstName = complaint.customer.firstName;
 
   if (complaint.status === "new") {
     const days = workingDaysUntil(dates.acknowledgeBy);
-    return { text: `Acknowledge by ${shortDate(dates.acknowledgeBy)}`, tone: countdownTone(days), icon: "clock" };
+    return { text: `Acknowledge by ${shortDate(dates.acknowledgeBy)}`, tone: countdownTone(days) };
   }
 
   if (complaint.status === "investigating") {
     const days = workingDaysUntil(dates.replyDue);
     if (days < 0) {
-      return { text: `Reply ${countdownText(days)}`, tone: "late", icon: "alert-triangle" };
+      return { text: `Reply ${countdownText(days)}`, tone: "late" };
     }
-    return { text: `Reply due ${shortDate(dates.replyDue)}`, tone: countdownTone(days), icon: "clock" };
+    return { text: `Reply due ${shortDate(dates.replyDue)}`, tone: countdownTone(days) };
   }
 
   if (complaint.status === "replied") {
     const kept = promisesKept(complaint);
-    return { text: `${kept} of ${complaint.promises.length} promises kept`, tone: "info", icon: "circle-check" };
+    return { text: `${kept} of ${complaint.promises.length} promises kept`, tone: "info" };
   }
 
   if (complaint.status === "confirming") {
-    return { text: `Waiting for ${firstName} to confirm`, tone: "info", icon: "hourglass" };
+    return { text: `Waiting for ${firstName} to confirm`, tone: "info" };
   }
 
-  return { text: "Closed", tone: "ok", icon: "check" };
-}
-
-/* The colour of the status pill in the case header */
-function statusTone(complaint) {
-  if (complaint.status === "investigating") {
-    return describeDeadline(complaint).tone;
-  }
-  if (complaint.status === "closed") {
-    return "ok";
-  }
-  return "info";
+  return { text: "Closed", tone: "ok" };
 }
 
 /* The four milestones across the top of a case. Each one is done, happening
@@ -2301,7 +2493,6 @@ function buildMilestones(complaint) {
       title: "Acknowledge",
       detail: `by ${shortDate(dates.acknowledgeBy)}`,
       state: "now",
-      daysLeft: workingDaysUntil(dates.acknowledgeBy),
     });
   }
 
@@ -2312,7 +2503,6 @@ function buildMilestones(complaint) {
       title: "Reply",
       detail: `by ${shortDate(dates.replyDue)}`,
       state: "now",
-      daysLeft: workingDaysUntil(dates.replyDue),
     });
   } else {
     milestones.push({ title: "Reply", detail: "10 working days after you acknowledge", state: "next" });
@@ -2395,6 +2585,7 @@ function drawQueueItem(complaint) {
   const deadline = describeDeadline(complaint);
   const isSelected = complaint.id === state.selectedCaseId;
   const newPill = complaint.status === "new" ? '<span class="pill tone-info">New</span>' : "";
+  const lateClass = deadline.tone === "late" ? "is-late" : "";
 
   return `
     <li>
@@ -2404,7 +2595,7 @@ function drawQueueItem(complaint) {
           ${newPill}
         </span>
         <span class="queue-item-topic">${escapeHtml(complaint.headline)}</span>
-        <span class="queue-item-deadline tone-${deadline.tone}">${icon(deadline.icon)}${escapeHtml(deadline.text)}</span>
+        <span class="queue-item-status ${lateClass}"><span class="dot dot-${deadline.tone}"></span>${escapeHtml(deadline.text)}</span>
       </button>
     </li>`;
 }
@@ -2421,7 +2612,7 @@ function drawQueue() {
 
     return `
       <section class="queue-group">
-        <p class="eyebrow">${group.title}</p>
+        <h3 class="queue-group-title">${group.title}</h3>
         <ul>${casesInGroup.map(drawQueueItem).join("")}</ul>
       </section>`;
   }).join("");
@@ -2430,70 +2621,185 @@ function drawQueue() {
     <nav class="queue" aria-label="My cases">
       <div class="queue-title">
         <h2>My cases</h2>
-        <span class="quiet">${data.cases.length} in total</span>
+        <span class="quiet">${data.cases.length} open</span>
       </div>
       ${groupsHtml}
     </nav>`;
 }
 
 
-/* 6. DRAWING THE CASE ------------------------------------------------------ */
+/* 6. DRAWING THE CASE HEADER, NEXT STEP AND TABS --------------------------- */
 
 function drawCaseHeader(complaint) {
-  return `
-    <header class="case-head">
-      <div>
-        <p class="eyebrow">${complaint.id} · Stage 1 · ${escapeHtml(complaint.topic)}</p>
-        <h1>${escapeHtml(complaint.customer.name)}</h1>
-        <p class="case-address">${icon("map-pin")}${escapeHtml(complaint.customer.address)}</p>
-      </div>
-      <span class="pill tone-${statusTone(complaint)}">${STATUS_LABELS[complaint.status]}</span>
-    </header>`;
-}
-
-function drawClock(complaint) {
-  const stepsHtml = buildMilestones(complaint).map((milestone) => {
-    let countdownPill = "";
-    if (milestone.daysLeft !== undefined) {
-      const tone = countdownTone(milestone.daysLeft);
-      countdownPill = `<span class="pill tone-${tone}">${countdownText(milestone.daysLeft)}</span>`;
-    }
-    return `
-      <li class="clock-step is-${milestone.state}">
-        <span class="clock-step-title">${milestone.title}</span>
-        <span class="clock-step-date">${escapeHtml(milestone.detail)}</span>
-        ${countdownPill}
-      </li>`;
-  }).join("");
-
-  return `<ol class="clock" aria-label="Where this complaint is up to">${stepsHtml}</ol>`;
-}
-
-/* A chip that jumps to the line in the letter or history a point came from */
-function drawSourceChip(source) {
-  if (source.kind === "letter") {
-    return `<button class="source" type="button" data-action="show-source" data-kind="letter" data-ref="${source.paragraph}">Letter, paragraph ${source.paragraph + 1}</button>`;
-  }
-  return `<button class="source" type="button" data-action="show-source" data-kind="history" data-ref="${source.ref}">${source.ref}</button>`;
-}
-
-function drawFlag(flag) {
-  const flagIcon = flag.tone === "info" ? icon("flag") : icon("alert-triangle");
-  const sourcesHtml = flag.sources.length > 0
-    ? `<div class="sources">${flag.sources.map(drawSourceChip).join("")}</div>`
+  const customer = complaint.customer;
+  const callPill = customer.wantsCall
+    ? '<span class="pill tone-warn">Asked for a call</span>'
     : "";
 
   return `
-    <li class="flag">
-      <span class="flag-icon tone-${flag.tone}">${flagIcon}</span>
+    <header class="case-head">
       <div>
-        <p class="flag-text">${escapeHtml(flag.text)}</p>
+        <h1>${escapeHtml(customer.name)}</h1>
+        <p class="case-meta">${escapeHtml(customer.address)} · ${complaint.id}</p>
+      </div>
+      <p class="case-contact">
+        <span class="case-contact-line">${icon("phone")}${escapeHtml(customer.phone)}</span>
+        <span class="case-contact-line">${icon("mail")}${escapeHtml(customer.email)}</span>
+        ${callPill}
+      </p>
+    </header>`;
+}
+
+/* The one thing to do next on a case: a heading, a line of detail, sometimes
+   a countdown, and the words for the button that takes you there. */
+function describeNextStep(complaint) {
+  const dates = caseDates(complaint);
+  const firstName = complaint.customer.firstName;
+
+  if (complaint.status === "new") {
+    return {
+      title: `Let ${firstName} know you’ve got it`,
+      detail: `Acknowledge by ${shortDate(dates.acknowledgeBy)}`,
+      daysLeft: workingDaysUntil(dates.acknowledgeBy),
+      buttonLabel: "Acknowledge",
+    };
+  }
+
+  if (complaint.status === "investigating") {
+    return {
+      title: `Reply to ${firstName}`,
+      detail: `Due ${shortDate(dates.replyDue)}`,
+      daysLeft: workingDaysUntil(dates.replyDue),
+      buttonLabel: "Write the reply",
+    };
+  }
+
+  if (complaint.status === "replied") {
+    const nextPromise = complaint.promises.find((promise) => !promise.done);
+    if (!nextPromise) {
+      return {
+        title: `Ask ${firstName} if it’s sorted`,
+        detail: "Every promise is kept.",
+        buttonLabel: "Open promises",
+      };
+    }
+    const dueDate = fromIsoDate(nextPromise.dueDate);
+    return {
+      title: `Keep your promises to ${firstName}`,
+      detail: `Next: ${nextPromise.text}, by ${shortDate(dueDate)}`,
+      daysLeft: workingDaysUntil(dueDate),
+      buttonLabel: "Update promises",
+    };
+  }
+
+  if (complaint.status === "confirming" && complaint.customerConfirmed) {
+    return {
+      title: `Close ${firstName}’s case`,
+      detail: `${firstName} says it’s sorted. Record what we learned.`,
+      buttonLabel: "Close the case",
+    };
+  }
+
+  if (complaint.status === "confirming") {
+    return {
+      title: `Waiting for ${firstName}`,
+      detail: "Every promise is kept. They’ve been asked if it’s sorted.",
+      buttonLabel: "Open",
+    };
+  }
+
+  return {
+    title: "Case closed",
+    detail: `${firstName} agreed it’s sorted, and every promise was kept.`,
+    buttonLabel: null,
+  };
+}
+
+/* The "next step" panel: what to do now, with the four milestones underneath */
+function drawProgress(complaint) {
+  const nextStep = describeNextStep(complaint);
+
+  let countdownPill = "";
+  if (nextStep.daysLeft !== undefined) {
+    countdownPill = `<span class="pill tone-${countdownTone(nextStep.daysLeft)}">${countdownText(nextStep.daysLeft)}</span>`;
+  }
+
+  /* The button takes you to the Reply tab, so it isn't needed once you're there */
+  let button = "";
+  if (nextStep.buttonLabel && state.tab !== "reply") {
+    button = `<button class="button" type="button" data-action="show-tab" data-tab="reply">${nextStep.buttonLabel}${icon("arrow-right")}</button>`;
+  }
+
+  const stepsHtml = buildMilestones(complaint).map((milestone) => `
+    <li class="step is-${milestone.state}">
+      <span class="step-title">${milestone.title}</span>
+      <span class="step-detail">${escapeHtml(milestone.detail)}</span>
+    </li>`).join("");
+
+  return `
+    <section class="progress" aria-label="Next step and progress">
+      <div class="progress-next">
+        <div>
+          <h2>${escapeHtml(nextStep.title)}</h2>
+          <p class="progress-detail">${escapeHtml(nextStep.detail)} ${countdownPill}</p>
+        </div>
+        ${button}
+      </div>
+      <ol class="steps">${stepsHtml}</ol>
+    </section>`;
+}
+
+/* The tabs across the top of a case */
+function tabsFor(complaint) {
+  return [
+    { id: "overview", label: "Overview" },
+    { id: "letter", label: "Letter" },
+    { id: "history", label: "History", count: complaint.history.length },
+    { id: "reply", label: "Reply and promises" },
+    { id: "customer", label: `${complaint.customer.firstName}’s view` },
+  ];
+}
+
+function drawTabs(complaint) {
+  const tabsHtml = tabsFor(complaint).map((tab) => {
+    const isSelected = tab.id === state.tab;
+    const count = tab.count !== undefined ? `<span class="tab-count">${tab.count}</span>` : "";
+    return `
+      <button class="tab" type="button" role="tab" id="tab-${tab.id}" data-action="show-tab" data-tab="${tab.id}"
+              aria-selected="${isSelected}" tabindex="${isSelected ? 0 : -1}">${escapeHtml(tab.label)}${count}</button>`;
+  }).join("");
+
+  return `<div class="tabs" role="tablist" aria-label="Parts of this case">${tabsHtml}</div>`;
+}
+
+
+/* 7. DRAWING THE OVERVIEW TAB ---------------------------------------------- */
+
+/* A link that opens the letter or history at the line a point came from */
+function drawSourceLink(source) {
+  if (source.kind === "letter") {
+    return `<button class="text-link" type="button" data-action="show-source" data-kind="letter" data-ref="${source.paragraph}">letter, paragraph ${source.paragraph + 1}</button>`;
+  }
+  return `<button class="text-link" type="button" data-action="show-source" data-kind="history" data-ref="${source.ref}">${source.ref} in the history</button>`;
+}
+
+function drawPoint(point) {
+  const pointIcon = point.tone === "info" ? icon("flag") : icon("alert-triangle");
+  const sourcesHtml = point.sources.length > 0
+    ? `<p class="point-sources">From ${point.sources.map(drawSourceLink).join(", ")}</p>`
+    : "";
+
+  return `
+    <li class="point">
+      <span class="point-icon tone-${point.tone}">${pointIcon}</span>
+      <div>
+        <p class="point-text">${escapeHtml(point.text)}</p>
         ${sourcesHtml}
       </div>
     </li>`;
 }
 
-function drawBriefing(complaint) {
+function drawOverview(complaint) {
   const briefing = complaint.briefing;
   const firstName = escapeHtml(complaint.customer.firstName);
 
@@ -2509,55 +2815,60 @@ function drawBriefing(complaint) {
     ? `<div class="pattern-note">
          ${icon("bulb")}
          <p><b>Pattern spotted.</b> ${escapeHtml(briefing.pattern)}
-         <button class="link-button" type="button" data-action="show-view" data-view="themes">See themes</button></p>
+         <button class="text-link" type="button" data-action="show-view" data-view="themes">See themes</button></p>
        </div>`
     : "";
 
   return `
-    <section class="briefing" aria-labelledby="briefing-title">
-      <div class="section-head">
-        <h2 id="briefing-title">Briefing</h2>
-        <span class="ai-tag">${icon("sparkles")}Written by Copilot. Check it before you rely on it.</span>
-      </div>
-      <p class="briefing-summary">${escapeHtml(briefing.summary)}</p>
-      <div>
-        <h3>Look at first</h3>
-        <ul class="flags">${briefing.flags.map(drawFlag).join("")}</ul>
-      </div>
-      <div class="briefing-columns">
-        <div>
-          <h3>What ${firstName} wants</h3>
+    <div class="overview">
+      <section>
+        <p class="copilot-note">${icon("sparkles")}Copilot’s summary. Check it against the letter and history.</p>
+        <p class="overview-summary">${escapeHtml(briefing.summary)}</p>
+      </section>
+
+      <section>
+        <h2>Look at first</h2>
+        <ul class="points">${briefing.flags.map(drawPoint).join("")}</ul>
+      </section>
+
+      <div class="overview-columns">
+        <section>
+          <h2>What ${firstName} wants</h2>
           <ul class="plain-list">${wantsHtml}</ul>
-          <div class="sources">${drawSourceChip(briefing.wantsSource)}</div>
-        </div>
-        <div>
-          <h3>Still to find out</h3>
+        </section>
+        <section>
+          <h2>Still to find out</h2>
           <ul class="plain-list">${questionsHtml}</ul>
-        </div>
+        </section>
       </div>
+
       ${patternHtml}
-      <p class="feed-note">History comes from the daily Aareon feed, last updated at 6:00 this morning.</p>
-    </section>`;
+      <p class="quiet">History comes from the daily Aareon feed, last updated at 6:00 this morning.</p>
+    </div>`;
+}
+
+
+/* 8. DRAWING THE LETTER AND HISTORY TABS ----------------------------------- */
+
+function drawLetterParagraphs(complaint) {
+  return complaint.letter
+    .map((paragraph, index) => `<p id="letter-paragraph-${index}">${escapeHtml(paragraph)}</p>`)
+    .join("");
 }
 
 function drawLetter(complaint) {
   const dates = caseDates(complaint);
-  const paragraphsHtml = complaint.letter
-    .map((paragraph, index) => `<p id="letter-paragraph-${index}">${escapeHtml(paragraph)}</p>`)
-    .join("");
-
   return `
-    <section class="card letter" aria-labelledby="letter-title">
-      <div class="section-head">
-        <h2 id="letter-title">${escapeHtml(complaint.customer.firstName)}’s letter</h2>
-        <span class="quiet">Their own words. Nobody has edited them.</span>
+    <div class="letter">
+      <div>
+        <h2>${escapeHtml(complaint.customer.firstName)}’s letter</h2>
+        <p class="quiet">Their own words. Nobody has edited them. Sent through MyPlace on ${longDate(dates.received)}.</p>
       </div>
-      <div class="letter-body">
-        ${paragraphsHtml}
+      <div class="letter-paper">
+        ${drawLetterParagraphs(complaint)}
         <p class="letter-sign">${escapeHtml(complaint.customer.name)}</p>
       </div>
-      <p class="quiet">Sent through MyPlace on ${longDate(dates.received)}.</p>
-    </section>`;
+    </div>`;
 }
 
 function drawHistory(complaint) {
@@ -2569,49 +2880,36 @@ function drawHistory(complaint) {
     .filter((entry) => state.historyFilter === "all" || entry.kind === state.historyFilter)
     .sort((first, second) => second.date.localeCompare(first.date));
 
-  const rowsHtml = rows.map((entry) => {
-    const kind = HISTORY_KINDS[entry.kind];
-    return `
-      <li class="history-row" data-history-ref="${entry.ref}">
-        <span class="history-date">${historyDate(entry.date)}</span>
-        <span class="history-icon tone-${kind.tone}">${icon(kind.icon)}</span>
-        <div>
-          <p class="history-title">${escapeHtml(entry.title)}</p>
-          <p class="history-detail">${escapeHtml(entry.detail)}</p>
-          <p class="history-ref">${entry.ref}</p>
-        </div>
-      </li>`;
-  }).join("");
+  const rowsHtml = rows.map((entry) => `
+    <li class="history-row" data-history-ref="${entry.ref}">
+      <span class="history-date">${historyDate(entry.date)}</span>
+      <span class="history-icon">${icon(HISTORY_KINDS[entry.kind].icon)}</span>
+      <div>
+        <p class="history-title">${escapeHtml(entry.title)}</p>
+        <p class="history-detail">${escapeHtml(entry.detail)}</p>
+        <p class="history-ref">${entry.ref}</p>
+      </div>
+    </li>`).join("");
 
   const emptyHtml = rows.length === 0 ? '<p class="quiet">Nothing of this kind on record for this home.</p>' : "";
 
   return `
-    <section class="history" aria-labelledby="history-title">
-      <div class="section-head">
-        <h2 id="history-title">History of this home</h2>
+    <div class="history">
+      <div class="history-head">
+        <div>
+          <h2>History of this home</h2>
+          <p class="quiet">From the daily Aareon feed, newest first.</p>
+        </div>
         <div class="filter-row">${filtersHtml}</div>
       </div>
       <ul>${rowsHtml}</ul>
       ${emptyHtml}
-    </section>`;
-}
-
-function drawCase(complaint) {
-  return `
-    <article class="case">
-      <button class="link-button phone-only" type="button" data-action="show-queue">${icon("arrow-left")}My cases</button>
-      ${drawCaseHeader(complaint)}
-      ${drawClock(complaint)}
-      <button class="button button-quiet phone-only" type="button" data-action="jump-to-next-step">Go to the next step${icon("arrow-down")}</button>
-      ${drawBriefing(complaint)}
-      ${drawLetter(complaint)}
-      ${drawHistory(complaint)}
-    </article>`;
+    </div>`;
 }
 
 
-/* 7. DRAWING THE NEXT STEP -------------------------------------------------
-   The card on the right changes with the case's status.                  */
+/* 9. DRAWING THE REPLY AND PROMISES TAB ------------------------------------
+   What this tab shows depends on where the case is up to.                */
 
 /* The reply the handler is working on, kept with the case so it isn't lost
    when they look at another case and come back. */
@@ -2636,43 +2934,40 @@ function canSendReply(complaint) {
 }
 
 function drawAcknowledgeStep(complaint) {
-  const dates = caseDates(complaint);
   const firstName = escapeHtml(complaint.customer.firstName);
   const handlerFirstName = escapeHtml(data.handler.name.split(" ")[0]);
   const replyByIfAcknowledgedToday = addWorkingDays(TODAY, DAYS_TO_REPLY);
 
   return `
-    <section class="card next-step">
-      <p class="eyebrow">Next step</p>
-      <h2>Let ${firstName} know you’ve got it</h2>
-      <p>Acknowledge by ${shortDate(dates.acknowledgeBy)}. ${firstName} gets this message and will see your name in MyPlace.</p>
+    <div class="work">
+      <div>
+        <h2>Let ${firstName} know you’ve got it</h2>
+        <p class="quiet">${firstName} gets this message and will see your name in MyPlace. Sending it starts the 10 working days for your reply.</p>
+      </div>
       <blockquote class="message-preview">
         Hello ${firstName}, I’m ${handlerFirstName} from the ${escapeHtml(data.handler.team.toLowerCase())}.
         I’ve read your complaint and I’m looking into it. You’ll have my reply by
         ${longDate(replyByIfAcknowledgedToday)} at the latest.
       </blockquote>
-      <button class="button button-wide" type="button" data-action="acknowledge">${icon("send")}Send acknowledgement</button>
-    </section>`;
+      <div><button class="button" type="button" data-action="acknowledge">${icon("send")}Send acknowledgement</button></div>
+    </div>`;
 }
 
 function drawPromiseEditor(promise, index) {
   return `
     <li class="promise-edit">
-      <textarea class="promise-edit-text" id="promise-text-${index}" rows="2"
-                data-field="promise-text" data-index="${index}" aria-label="Promise ${index + 1}" placeholder="What will happen">${escapeHtml(promise.text)}</textarea>
+      <textarea id="promise-text-${index}" rows="2" data-field="promise-text" data-index="${index}"
+                aria-label="Promise ${index + 1}" placeholder="What will happen">${escapeHtml(promise.text)}</textarea>
+      <input id="promise-owner-${index}" type="text" value="${escapeHtml(promise.owner)}"
+             data-field="promise-owner" data-index="${index}" aria-label="Who will do it" placeholder="Who will do it">
+      <input id="promise-date-${index}" type="date" value="${promise.dueDate}"
+             data-field="promise-date" data-index="${index}" aria-label="Date it will be done by">
       <button class="promise-edit-remove" type="button" data-action="remove-promise" data-index="${index}" aria-label="Remove promise ${index + 1}">${icon("x")}</button>
-      <div class="promise-edit-details">
-        <input id="promise-owner-${index}" type="text" value="${escapeHtml(promise.owner)}"
-               data-field="promise-owner" data-index="${index}" aria-label="Who will do it" placeholder="Who will do it">
-        <input id="promise-date-${index}" type="date" value="${promise.dueDate}"
-               data-field="promise-date" data-index="${index}" aria-label="Date it will be done by">
-      </div>
     </li>`;
 }
 
 function drawReplyStep(complaint) {
   const draft = getDraft(complaint);
-  const dates = caseDates(complaint);
   const firstName = escapeHtml(complaint.customer.firstName);
   const isDrafting = state.draftingCaseId === complaint.id;
 
@@ -2684,58 +2979,62 @@ function drawReplyStep(complaint) {
   if (isDrafting) {
     replyHtml = `
       <div class="drafting" role="status">
-        <span>${icon("sparkles")} Copilot is drafting a reply…</span>
+        <span>Copilot is drafting a reply…</span>
         <span class="drafting-line"></span>
         <span class="drafting-line"></span>
         <span class="drafting-line"></span>
       </div>`;
   } else if (draft.isWritten) {
-    const copilotTag = draft.wasDraftedByCopilot
-      ? `<p><span class="ai-tag">${icon("sparkles")}Copilot draft. Edit it until it’s yours.</span></p>`
+    const copilotNote = draft.wasDraftedByCopilot
+      ? `<p class="copilot-note">${icon("sparkles")}Copilot’s draft. Edit it until it’s yours.</p>`
       : "";
     replyHtml = `
-      ${copilotTag}
+      ${copilotNote}
       <textarea class="reply-box" id="reply-text" data-field="reply-text" aria-label="Your reply to ${firstName}">${escapeHtml(draft.text)}</textarea>`;
   } else {
     const needsDecision = draft.outcome ? "" : "disabled";
     replyHtml = `
-      <button class="button button-quiet button-wide" type="button" data-action="draft-reply" ${needsDecision}>${icon("sparkles")}Draft it with Copilot</button>
-      <p><button class="link-button" type="button" data-action="write-reply-myself" ${needsDecision}>Write it myself</button></p>`;
+      <p class="quiet">Choose your decision first.</p>
+      <div><button class="button button-quiet" type="button" data-action="draft-reply" ${needsDecision}>${icon("sparkles")}Draft it with Copilot</button></div>
+      <p><button class="text-link" type="button" data-action="write-reply-myself" ${needsDecision}>Write it myself</button></p>`;
   }
 
   /* Parts 3 and 4 only appear once there is a reply to work with */
   let promisesAndSendHtml = "";
   if (draft.isWritten && !isDrafting) {
     promisesAndSendHtml = `
-      <div>
-        <span class="field-label">3. What you’re promising</span>
-        <p class="quiet">Each one is tracked, and ${firstName} can see it.</p>
+      <div class="work-step">
+        <h3 class="field-label">3. What you’re promising</h3>
+        <p class="quiet">Each promise is tracked, and ${firstName} can see it. Say what, who and by when.</p>
         <ul class="promise-list">${draft.promises.map(drawPromiseEditor).join("")}</ul>
-        <p><button class="link-button" type="button" data-action="add-promise">Add a promise</button></p>
+        <p><button class="text-link" type="button" data-action="add-promise">Add a promise</button></p>
       </div>
       <label class="check-line">
         <input type="checkbox" id="reply-checked" data-field="reply-checked" ${draft.isChecked ? "checked" : ""}>
         <span>I’ve read this reply and I’m happy to send it in my name.</span>
       </label>
-      <button class="button button-wide" id="send-reply" type="button" data-action="send-reply" ${canSendReply(complaint) ? "" : "disabled"}>${icon("send")}Send reply to ${firstName}</button>`;
+      <div><button class="button" id="send-reply" type="button" data-action="send-reply" ${canSendReply(complaint) ? "" : "disabled"}>${icon("send")}Send reply to ${firstName}</button></div>`;
   }
 
   return `
-    <section class="card next-step">
-      <p class="eyebrow">Next step</p>
-      <h2>Reply to ${firstName}</h2>
-      <p class="quiet">Due ${shortDate(dates.replyDue)}.</p>
-      <div>
-        <span class="field-label">1. Your decision</span>
-        <div class="choice-row">${choicesHtml}</div>
-        <p class="quiet">You decide. Copilot only helps with the wording.</p>
+    <div class="reply-layout">
+      <div class="work">
+        <div class="work-step">
+          <h3 class="field-label">1. Your decision</h3>
+          <div class="choice-row">${choicesHtml}</div>
+          <p class="quiet">You decide. Copilot only helps with the wording.</p>
+        </div>
+        <div class="work-step">
+          <h3 class="field-label">2. Your reply</h3>
+          ${replyHtml}
+        </div>
+        ${promisesAndSendHtml}
       </div>
-      <div>
-        <span class="field-label">2. Your reply</span>
-        ${replyHtml}
-      </div>
-      ${promisesAndSendHtml}
-    </section>`;
+      <aside class="reference" aria-label="${firstName}’s letter, to read as you write">
+        <h3>${firstName}’s letter</h3>
+        ${complaint.letter.map((paragraph) => `<p>${escapeHtml(paragraph)}</p>`).join("")}
+      </aside>
+    </div>`;
 }
 
 /* One promise in the tick list. `canTick` is false once the case has moved on. */
@@ -2743,7 +3042,7 @@ function drawPromise(promise, index, canTick) {
   const dueDate = fromIsoDate(promise.dueDate);
   const daysLeft = workingDaysUntil(dueDate);
 
-  let duePill = `<span class="pill tone-ok">${icon("check")}Done</span>`;
+  let duePill = '<span class="pill tone-ok">Done</span>';
   if (!promise.done) {
     duePill = `<span class="pill tone-${countdownTone(daysLeft)}">by ${shortDate(dueDate)}</span>`;
   }
@@ -2755,8 +3054,9 @@ function drawPromise(promise, index, canTick) {
                ${promise.done ? "checked" : ""} ${canTick ? "" : "disabled"}>
         <span>
           <span class="promise-text">${escapeHtml(promise.text)}</span>
-          <span class="promise-meta">${escapeHtml(promise.owner)} ${duePill}</span>
+          <span class="promise-owner">${escapeHtml(promise.owner)}</span>
         </span>
+        ${duePill}
       </label>
     </li>`;
 }
@@ -2766,14 +3066,15 @@ function drawPromisesStep(complaint) {
   const promisesHtml = complaint.promises.map((promise, index) => drawPromise(promise, index, true)).join("");
 
   return `
-    <section class="card next-step">
-      <p class="eyebrow">Next step</p>
-      <h2>Keep your promises to ${firstName}</h2>
-      <p class="quiet">Tick each one when it’s done. ${firstName} sees the same list.</p>
+    <div class="work">
+      <div>
+        <h2>Promises to ${firstName}</h2>
+        <p class="quiet">Tick each one when it’s done. ${firstName} sees the same list in MyPlace.</p>
+      </div>
       <ul class="promise-list">${promisesHtml}</ul>
-      <button class="button button-wide" type="button" data-action="ask-if-sorted" ${allPromisesKept(complaint) ? "" : "disabled"}>Ask ${firstName} if it’s sorted</button>
+      <div><button class="button" type="button" data-action="ask-if-sorted" ${allPromisesKept(complaint) ? "" : "disabled"}>Ask ${firstName} if it’s sorted</button></div>
       <p class="quiet">The case stays open until every promise is kept and ${firstName} agrees.</p>
-    </section>`;
+    </div>`;
 }
 
 function drawConfirmingStep(complaint) {
@@ -2787,25 +3088,28 @@ function drawConfirmingStep(complaint) {
       <button class="filter-chip" type="button" data-action="toggle-lesson" data-lesson="${lesson.id}" aria-pressed="${chosenLessons.includes(lesson.id)}">${escapeHtml(lesson.text)}</button>`).join("");
 
     return `
-      <section class="card next-step">
-        <p class="eyebrow">Next step</p>
-        <h2>Close the case</h2>
-        <p>${firstName} says it’s sorted. What should we learn from this one?</p>
+      <div class="work">
+        <div>
+          <h2>What should we learn from this one?</h2>
+          <p class="quiet">${firstName} says it’s sorted. Pick at least one. Lessons feed the Themes page, so the same thing gets fixed for everyone.</p>
+        </div>
         <div class="lesson-row">${lessonsHtml}</div>
-        <button class="button button-wide" type="button" data-action="close-case" ${chosenLessons.length > 0 ? "" : "disabled"}>Close case</button>
-        <p class="quiet">Lessons feed the Themes page, so the same thing gets fixed for everyone.</p>
-      </section>`;
+        <div><button class="button" type="button" data-action="close-case" ${chosenLessons.length > 0 ? "" : "disabled"}>Close the case</button></div>
+      </div>`;
   }
 
   return `
-    <section class="card next-step">
-      <p class="eyebrow">Next step</p>
-      <h2>Waiting for ${firstName}</h2>
-      <p>Every promise is kept. ${firstName} has been asked in MyPlace whether it’s sorted. If there’s no answer in 5 working days, give them a call.</p>
+    <div class="work">
+      <div>
+        <h2>Waiting for ${firstName}</h2>
+        <p class="quiet">Every promise is kept. ${firstName} has been asked in MyPlace whether it’s sorted. If there’s no answer in 5 working days, give them a call.</p>
+      </div>
       <ul class="promise-list">${promisesHtml}</ul>
-      <p class="quiet">Demo only: pretend the customer has answered.</p>
-      <button class="button button-quiet button-wide" type="button" data-action="customer-confirms">${firstName} says it’s sorted</button>
-    </section>`;
+      <div>
+        <p class="quiet">Demo only: pretend the customer has answered.</p>
+        <button class="button button-quiet" type="button" data-action="customer-confirms">${firstName} says it’s sorted</button>
+      </div>
+    </div>`;
 }
 
 function drawClosedStep(complaint) {
@@ -2814,16 +3118,17 @@ function drawClosedStep(complaint) {
     .map((lesson) => lesson.text);
 
   return `
-    <section class="card next-step">
-      <p class="eyebrow">Finished</p>
-      <h2>Case closed</h2>
-      <p>${escapeHtml(complaint.customer.firstName)} agreed it’s sorted, and every promise was kept.</p>
+    <div class="work">
+      <div>
+        <h2>Case closed</h2>
+        <p class="quiet">${escapeHtml(complaint.customer.firstName)} agreed it’s sorted, and every promise was kept.</p>
+      </div>
       <p><b>Lesson recorded:</b> ${escapeHtml(lessonTexts.join("; "))}.</p>
-      <p><button class="link-button" type="button" data-action="show-view" data-view="themes">See it counted in Themes</button></p>
-    </section>`;
+      <p><button class="text-link" type="button" data-action="show-view" data-view="themes">See it counted in Themes</button></p>
+    </div>`;
 }
 
-function drawNextStep(complaint) {
+function drawReplyTab(complaint) {
   if (complaint.status === "new") {
     return drawAcknowledgeStep(complaint);
   }
@@ -2839,25 +3144,10 @@ function drawNextStep(complaint) {
   return drawClosedStep(complaint);
 }
 
-function drawContact(complaint) {
-  const customer = complaint.customer;
-  const callPill = customer.wantsCall
-    ? `<p><span class="pill tone-warn">${icon("phone")}Asked for a call</span></p>`
-    : "";
 
-  return `
-    <section class="card contact" aria-label="Contact details">
-      <p class="eyebrow">Contact ${escapeHtml(customer.firstName)}</p>
-      ${callPill}
-      <p class="contact-line">${icon("phone")}${escapeHtml(customer.phone)}</p>
-      <p class="contact-line">${icon("mail")}${escapeHtml(customer.email)}</p>
-    </section>`;
-}
-
-
-/* 8. DRAWING WHAT THE CUSTOMER SEES ----------------------------------------
-   A small copy of the tracker the customer has in MyPlace, in their words,
-   so the handler always knows what the customer has been told.           */
+/* 10. DRAWING THE CUSTOMER'S VIEW TAB --------------------------------------
+   A copy of the tracker the customer has in MyPlace, in their words, so
+   the handler always knows what the customer has been told.              */
 
 function drawTrackerStep(title, detail, stepState) {
   const tick = stepState === "done" ? icon("check") : "";
@@ -2872,6 +3162,7 @@ function drawCustomerView(complaint) {
   const dates = caseDates(complaint);
   const status = complaint.status;
   const hasReply = dates.replied !== null;
+  const firstName = escapeHtml(complaint.customer.firstName);
   const steps = [];
 
   steps.push(drawTrackerStep("We’ve got your complaint", longDate(dates.received), "done"));
@@ -2902,14 +3193,17 @@ function drawCustomerView(complaint) {
   }
 
   return `
-    <section class="card customer-view" aria-label="What the customer sees">
-      <p class="customer-view-head">${icon("eye")}What ${escapeHtml(complaint.customer.firstName)} sees in MyPlace</p>
+    <div class="customer-view">
+      <div>
+        <h2>What ${firstName} sees in MyPlace</h2>
+        <p class="quiet">The same case, in ${firstName}’s words. It updates as you work.</p>
+      </div>
       <ol class="tracker">${steps.join("")}</ol>
-    </section>`;
+    </div>`;
 }
 
 
-/* 9. DRAWING THE THEMES PAGE ----------------------------------------------- */
+/* 11. DRAWING THE THEMES PAGE ---------------------------------------------- */
 
 /* A list of names with a bar for each, longest first */
 function drawBarList(items) {
@@ -2931,7 +3225,7 @@ function drawThemes() {
   const themes = data.themes;
 
   const figuresHtml = themes.figures.map((figure) => `
-    <div class="card figure">
+    <div class="figure">
       <span class="figure-number">${figure.number}</span>
       <span class="figure-label">${figure.label}</span>
     </div>`).join("");
@@ -2939,8 +3233,8 @@ function drawThemes() {
   const hotSpotsHtml = themes.hotSpots.map((spot) => `
     <li class="hot-spot">
       <span class="hot-spot-place">${escapeHtml(spot.place)}</span>
-      <span>${escapeHtml(spot.finding)}</span>
-      <span class="hot-spot-idea">${icon("bulb")}${escapeHtml(spot.idea)}</span>
+      <span class="hot-spot-finding">${escapeHtml(spot.finding)}</span>
+      <span class="hot-spot-idea">Suggested: ${escapeHtml(spot.idea.toLowerCase())}</span>
     </li>`).join("");
 
   const lessonsAsBars = data.lessons.map((lesson) => ({ name: lesson.text, count: lesson.count }));
@@ -2948,35 +3242,34 @@ function drawThemes() {
   return `
     <div class="themes">
       <header class="themes-head">
-        <p class="eyebrow">Whole team · example figures</p>
         <h1>What complaints are telling us</h1>
-        <p>Every complaint is sorted as it arrives, so patterns show up without anyone having to count.</p>
+        <p>Every complaint is sorted as it arrives, so patterns show up without anyone having to count. Whole team, example figures.</p>
       </header>
 
       <div class="figures">${figuresHtml}</div>
 
       <div class="themes-columns">
-        <section class="card panel" aria-labelledby="topics-title">
-          <div class="section-head">
-            <h2 id="topics-title">What people complain about</h2>
-            <span class="quiet">Last 90 days</span>
+        <section class="panel">
+          <div class="panel-head">
+            <h2>What people complain about</h2>
+            <p class="quiet">Complaints by topic, last 90 days</p>
           </div>
           <ul class="bar-list">${drawBarList(themes.topics)}</ul>
         </section>
 
-        <section class="card panel" aria-labelledby="hot-spots-title">
-          <div class="section-head">
-            <h2 id="hot-spots-title">Early warnings</h2>
-            <span class="ai-tag">${icon("sparkles")}Spotted by Copilot</span>
+        <section class="panel">
+          <div class="panel-head">
+            <h2>Early warnings</h2>
+            <p class="copilot-note">${icon("sparkles")}Spotted by Copilot</p>
           </div>
           <ul>${hotSpotsHtml}</ul>
         </section>
       </div>
 
-      <section class="card panel" aria-labelledby="lessons-title">
-        <div class="section-head">
-          <h2 id="lessons-title">Why things went wrong</h2>
-          <span class="quiet">Lessons recorded by handlers when closing a case, this quarter</span>
+      <section class="panel">
+        <div class="panel-head">
+          <h2>Why things went wrong</h2>
+          <p class="quiet">Lessons recorded by handlers when closing a case, this quarter</p>
         </div>
         <ul class="bar-list">${drawBarList(lessonsAsBars)}</ul>
       </section>
@@ -2984,10 +3277,26 @@ function drawThemes() {
 }
 
 
-/* 10. PUTTING THE PAGE TOGETHER -------------------------------------------- */
+/* 12. PUTTING THE PAGE TOGETHER -------------------------------------------- */
 
 function selectedCase() {
   return data.cases.find((complaint) => complaint.id === state.selectedCaseId);
+}
+
+function drawTabPanel(complaint) {
+  if (state.tab === "letter") {
+    return drawLetter(complaint);
+  }
+  if (state.tab === "history") {
+    return drawHistory(complaint);
+  }
+  if (state.tab === "reply") {
+    return drawReplyTab(complaint);
+  }
+  if (state.tab === "customer") {
+    return drawCustomerView(complaint);
+  }
+  return drawOverview(complaint);
 }
 
 function drawDesk() {
@@ -2995,37 +3304,83 @@ function drawDesk() {
   return `
     <div class="desk" data-pane="${state.phonePane}">
       ${drawQueue()}
-      ${drawCase(complaint)}
-      <aside class="side" id="next-step">
-        ${drawNextStep(complaint)}
-        ${drawContact(complaint)}
-        ${drawCustomerView(complaint)}
-      </aside>
+      <article class="case">
+        <div class="case-top">
+          <button class="link-button phone-only" type="button" data-action="show-queue">${icon("arrow-left")}My cases</button>
+          ${drawCaseHeader(complaint)}
+          ${drawProgress(complaint)}
+        </div>
+        <div id="tabs-anchor"></div>
+        ${drawTabs(complaint)}
+        <div class="tab-panel" role="tabpanel" aria-labelledby="tab-${state.tab}">
+          ${drawTabPanel(complaint)}
+        </div>
+      </article>
     </div>`;
 }
 
-/* Redraws the whole page from `data` and `state`. The two side columns scroll
-   on their own, so their positions are remembered and put back. */
+/* Works out how to find a control again after the page is redrawn: by its id
+   if it has one, otherwise by its action and the details that go with it. */
+function selectorFor(element) {
+  if (!element || !element.closest("#view")) {
+    return null;
+  }
+  if (element.id) {
+    return `#${element.id}`;
+  }
+  if (!element.dataset.action) {
+    return null;
+  }
+  return Object.entries(element.dataset)
+    .map(([name, value]) => `[data-${name}="${value}"]`)
+    .join("");
+}
+
+/* Redraws the whole page from `data` and `state`. Two things are remembered
+   and put back so a redraw is never felt: how far the case list was scrolled,
+   and which control the keyboard was on. */
 function render() {
   const view = document.getElementById("view");
   const queueScroll = view.querySelector(".queue")?.scrollTop || 0;
-  const sideScroll = view.querySelector(".side")?.scrollTop || 0;
+  const focusedSelector = selectorFor(document.activeElement);
 
   drawTopBar();
   view.innerHTML = state.view === "themes" ? drawThemes() : drawDesk();
 
   const queue = view.querySelector(".queue");
-  const side = view.querySelector(".side");
   if (queue) {
     queue.scrollTop = queueScroll;
   }
-  if (side) {
-    side.scrollTop = sideScroll;
+
+  const controlToFocus = focusedSelector ? view.querySelector(focusedSelector) : null;
+  if (controlToFocus) {
+    controlToFocus.focus({ preventScroll: true });
   }
 }
 
+/* After changing tab: if the page was scrolled down, bring the top of the new
+   tab into view, just under the tabs. If it wasn't, leave the page where it is. */
+function scrollToTopOfTab() {
+  const anchor = document.getElementById("tabs-anchor");
+  if (!anchor) {
+    return;
+  }
+  const barHeight = document.querySelector(".bar").offsetHeight;
+  const anchorTop = anchor.getBoundingClientRect().top + window.scrollY - barHeight;
+  if (window.scrollY > anchorTop) {
+    window.scrollTo(0, anchorTop);
+  }
+}
 
-/* 11. WHAT THE HANDLER CAN DO ----------------------------------------------
+/* Shows a tab and puts keyboard focus on it */
+function showTab(tabId) {
+  state.tab = tabId;
+  render();
+  scrollToTopOfTab();
+}
+
+
+/* 13. WHAT THE HANDLER CAN DO ----------------------------------------------
    One function per `data-action` name. Each changes `data` or `state`,
    then calls render().                                                   */
 
@@ -3044,14 +3399,15 @@ const actions = {
 
   "select-case"(button) {
     state.selectedCaseId = button.dataset.case;
+    state.tab = "overview";
     state.historyFilter = "all";
     state.phonePane = "case";
     render();
     window.scrollTo(0, 0);
-    const side = document.querySelector(".side");
-    if (side) {
-      side.scrollTop = 0;
-    }
+  },
+
+  "show-tab"(button) {
+    showTab(button.dataset.tab);
   },
 
   "show-queue"() {
@@ -3060,27 +3416,20 @@ const actions = {
     window.scrollTo(0, 0);
   },
 
-  "jump-to-next-step"() {
-    document.getElementById("next-step").scrollIntoView({
-      behavior: prefersReducedMotion() ? "auto" : "smooth",
-      block: "start",
-    });
-  },
-
   "set-history-filter"(button) {
     state.historyFilter = button.dataset.kind;
     render();
   },
 
-  /* Scrolls to the letter paragraph or history row a briefing point came from,
-     and lights it up for a moment */
+  /* Opens the Letter or History tab at the line a point came from, and lights
+     that line up for a moment */
   "show-source"(button) {
-    if (button.dataset.kind === "history" && state.historyFilter !== "all") {
-      state.historyFilter = "all";
-      render();
-    }
+    const isLetter = button.dataset.kind === "letter";
+    state.tab = isLetter ? "letter" : "history";
+    state.historyFilter = "all";
+    render();
 
-    const target = button.dataset.kind === "letter"
+    const target = isLetter
       ? document.getElementById(`letter-paragraph-${button.dataset.ref}`)
       : document.querySelector(`[data-history-ref="${button.dataset.ref}"]`);
     if (!target) {
@@ -3217,6 +3566,7 @@ const actions = {
   "reset-demo"() {
     data = loadFreshData();
     state.selectedCaseId = data.cases[0].id;
+    state.tab = "overview";
     state.historyFilter = "all";
     state.draftingCaseId = null;
     state.phonePane = "queue";
@@ -3227,7 +3577,7 @@ const actions = {
 };
 
 
-/* 12. LISTENING FOR CLICKS AND TYPING -------------------------------------- */
+/* 14. LISTENING FOR CLICKS, TYPING AND KEYS -------------------------------- */
 
 /* Any click on something with a data-action runs the matching action */
 document.addEventListener("click", (event) => {
@@ -3276,6 +3626,21 @@ document.addEventListener("input", (event) => {
   }
 });
 
+/* Left and right arrow keys move between the tabs of a case */
+document.addEventListener("keydown", (event) => {
+  const isArrow = event.key === "ArrowLeft" || event.key === "ArrowRight";
+  if (!isArrow || !event.target.matches(".tab")) {
+    return;
+  }
+
+  const tabIds = tabsFor(selectedCase()).map((tab) => tab.id);
+  const direction = event.key === "ArrowRight" ? 1 : -1;
+  const nextIndex = (tabIds.indexOf(state.tab) + direction + tabIds.length) % tabIds.length;
+
+  showTab(tabIds[nextIndex]);
+  document.getElementById(`tab-${tabIds[nextIndex]}`).focus();
+});
+
 /* The address can end in #themes or #cases, so a link can open either page */
 window.addEventListener("hashchange", () => {
   state.view = location.hash === "#themes" ? "themes" : "cases";
@@ -3283,7 +3648,7 @@ window.addEventListener("hashchange", () => {
 });
 
 
-/* 13. STARTING UP ---------------------------------------------------------- */
+/* 15. STARTING UP ---------------------------------------------------------- */
 
 /* Makes a fresh working copy of the sample data, and turns each promise's
    "due N working days after the reply" into a real date */
@@ -3306,6 +3671,7 @@ let data = loadFreshData();
 const state = {
   view: location.hash === "#themes" ? "themes" : "cases",
   selectedCaseId: data.cases[0].id,
+  tab: "overview",
   historyFilter: "all",
   phonePane: "queue",
   draftingCaseId: null,
